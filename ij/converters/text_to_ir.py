@@ -6,6 +6,7 @@ to DiagramIR. Future versions can integrate AI/LLM-based conversion.
 
 import re
 from typing import List, Tuple
+from .._node_types import mentions
 from ..core import DiagramIR, Edge, EdgeType, Node, NodeType
 
 
@@ -92,19 +93,16 @@ class SimpleTextConverter:
         Returns:
             Inferred NodeType
         """
-        text_lower = text.lower()
-
         # Check for explicit keywords
-        if any(word in text_lower for word in ["start", "begin", "initialize", "open"]):
+        if mentions(text, ["start", "startup", "begin", "initialize", "open"]):
             return NodeType.START
-        elif any(word in text_lower for word in ["end", "finish", "complete", "close"]):
+        elif mentions(text, ["end", "finish", "complete", "close"]):
             return NodeType.END
-        elif any(
-            word in text_lower
-            for word in ["if", "decide", "check", "verify", "validate", "?"]
+        elif "?" in text or mentions(
+            text, ["if", "decide", "check", "verify", "validate"]
         ):
             return NodeType.DECISION
-        elif any(word in text_lower for word in ["database", "store", "save"]):
+        elif mentions(text, ["database", "datastore", "store", "save"]):
             return NodeType.DATA
 
         # Use position as hint

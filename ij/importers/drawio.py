@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Optional
 from urllib.parse import unquote
 
+from .._node_types import mentions
 from ..core import DiagramIR, Edge, Node, NodeType
 
 
@@ -82,9 +83,9 @@ def from_drawio(file_path: str, page: int = 0) -> DiagramIR:
             # Determine node type from style
             node_type = NodeType.PROCESS
             if "ellipse" in cell_style or "rounded" in cell_style:
-                if "start" in cell_value.lower() or "begin" in cell_value.lower():
+                if mentions(cell_value, ["start", "begin"]):
                     node_type = NodeType.START
-                elif "end" in cell_value.lower() or "stop" in cell_value.lower():
+                elif mentions(cell_value, ["end", "stop"]):
                     node_type = NodeType.END
             elif "rhombus" in cell_style or "diamond" in cell_style:
                 node_type = NodeType.DECISION
