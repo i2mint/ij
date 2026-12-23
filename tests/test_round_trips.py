@@ -25,6 +25,11 @@ LABELS = [
     'a \\"b',
     "one\\ntwo",
     "Café ☕",
+    "`code` runs",
+    "`code`",
+    "|",
+    ":|",
+    "{",
     "",
 ]
 
@@ -92,11 +97,40 @@ def test_mermaid_quotes_only_the_labels_that_need_it():
     assert 'a{"save(#quot;x#quot;)"}' in text and 'a -->|"a|b"| b' in text
 
 
+def test_mermaid_text_that_would_not_be_valid_as_it_stands():
+    # refused by Mermaid 10: a keyword, a link, an empty string, a Markdown text left open
+    for label, written in [
+        ("the end", '"the end"'),
+        ("a -- b", '"a -- b"'),
+        ("", '" "'),
+        ("`code` runs", '"#96;code` runs"'),
+    ]:
+        assert f"a{{{written}}}" in MermaidRenderer().render(_diagram(label))
+
+
+def test_mermaid_ids_are_words_and_stay_distinct():
+    diagram = DiagramIR()
+    ids = ["get_/users", "get_users", "end", "Style", "a b", "a.b", "n1", "é"]
+    for node_id in ids:
+        diagram.add_node(Node(node_id, node_id))
+        diagram.add_edge(Edge("n1", node_id))
+    again = MermaidParser(strict=True).parse(MermaidRenderer().render(diagram))
+    written = [n.id for n in again.nodes]
+    assert written == [
+        "get__users", "get_users", "end_", "Style_", "a_b", "a_b_2", "n1", "é"
+    ]  # fmt: skip
+    assert [n.label for n in again.nodes] == ids
+    assert [(e.source, e.target) for e in again.edges] == [("n1", w) for w in written]
+    assert [n.id for n in diagram.nodes] == ids
+
+
 def test_mermaid_line_break_in_a_label_stays_on_the_line():
     assert 'a{"try:<br/>    x"}' in MermaidRenderer().render(_diagram("try:\n    x"))
 
 
-@pytest.mark.parametrize("title", ["My Process", "Control Flow: main", 'a "b" \\ #1'])
+@pytest.mark.parametrize(
+    "title", ["My Process", "Control Flow: main", 'a "b" \\ #1', "No", "null"]
+)
 def test_mermaid_round_trip_of_titles(title):
     diagram = _diagram("A")
     diagram.metadata["title"] = title
@@ -208,10 +242,95 @@ def test_d2_text_blocks_and_containers_make_no_nodes():
     assert _content(D2Parser().parse(text))[0] == [("a", "A", NodeType.PROCESS)]
 
 
+def _d2(text):
+    """The labels and types of the nodes, and the edges, that D2Parser reads."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        nodes, edges = _content(D2Parser().parse(text))
+    return {i: (label, t.value) for i, label, t in nodes}, [e[:3] for e in edges]
+
+
+AB = {"a": ("A", "process"), "b": ("B", "process")}
+
+
+@pytest.mark.parametrize("header", ["net: Network {", 'net: "Network" {'])
+def test_d2_a_container_is_a_node_and_its_children_are_read(header):
+    nodes, edges = _d2(
+        header
+        + '\n  a: "A" {\n    shape: oval\n  }\n  style: {\n    fill: red\n  }'
+        + '\n  label: "Net"\n  shape: diamond\n  b: "B"\n  a -> b\n}\nx: X\nb -> x'
+    )
+    assert nodes == {
+        "net": ("Network", "decision"),
+        "a": ("A", "start"),
+        "b": ("B", "process"),
+        "x": ("X", "process"),
+    }
+    assert edges == [("a", "b", None), ("b", "x", None)]
+
+
+@pytest.mark.parametrize(
+    "block",
+    [
+        "title: |md\n  # T: x\n| {near: top-center}",
+        "title: |md\n  # T: x\n| {\n  near: top-center\n  x: y\n}",
+        "c: |`ts\n  x: 'a | b'\n  c -> d\n`|",
+        "title: |md one line |",
+        "vars: {\n  d2-config: {\n    layout-engine: elk\n    pad: 10\n  }\n}",
+        "classes: {\n  ok: {\n    style: {\n      fill: red\n    }\n  }\n}",
+        "t: {\n  shape: sql_table\n  id: int {constraint: primary_key}\n  n: text\n}",
+        't: {\n  shape: class\n  +reader: io.Reader\n  peek(): "(r rune)"\n}',
+        "(a -> b)[0].style.stroke: red",
+        "(a -> b)[0].style: {\n  stroke: red\n  x: y\n}",
+        "(* -> *)[*].style.stroke: red",
+        "*.style.fill: red",
+        "a.style: {\n  x: y\n}",
+        "x: null",
+        "x: @file",
+        "...@file",
+    ],
+)
+def test_d2_what_is_not_a_node_makes_none(block):
+    assert _d2(f'a: "A"\nb: "B"\n{block}\na -> b') == (AB, [("a", "b", None)])
+
+
+def test_d2_the_block_of_an_edge_holds_no_nodes():
+    text = 'a: A\nb: B\na -> b: go {\n  source-arrowhead: 1\n  x: y {\n    z: t\n  }\n}'
+    assert _d2(text + "\nb -> a") == (AB, [("a", "b", "go"), ("b", "a", None)])
+
+
+def test_d2_an_edge_with_a_text_block_is_kept():
+    assert _d2("a: A\nb: B\na -> b: |md\n  x: y\n|") == (AB, [("a", "b", None)])
+
+
+def test_d2_a_text_block_that_never_ends_hides_one_line():
+    assert _d2('c: |md\na: "A"\nb: "B"\na -> b') == (AB, [("a", "b", None)])
+
+
+def test_d2_word_with_a_string_is_a_node_even_when_it_is_a_keyword():
+    # as written up to 0.1.20
+    assert _d2('label: "A"\nlabel -> icon')[0]["label"] == ("A", "process")
+
+
+def test_d2_a_variable_in_a_label_is_kept():
+    assert _d2("a: ${x} y {shape: oval}\na -> b: v${y}") == (
+        {"a": ("${x} y", "start"), "b": ("b", "process")},
+        [("a", "b", "v${y}")],
+    )
+
+
+def test_d2_boards_and_named_containers_are_read():
+    text = 'layers: {\n  one: {\n    a: "A"\n    b: "B"\n    a -> b\n  }\n}'
+    assert _d2(text) == (AB, [("a", "b", None)])
+
+
 def test_d2_title_is_a_comment_above_the_diagram():
     parse = D2Parser().parse
     assert parse('# The title\n# more\na: "A"').metadata["title"] == "The title"
     assert "title" not in parse('a: "A"\n# not a title').metadata
+    diagram = _diagram("A")
+    diagram.metadata["title"] = "one\nb -> c"
+    assert _content(parse(D2Renderer().render(diagram))) == _content(diagram)
 
 
 # --------------------------------------------------------------------------- Graphviz

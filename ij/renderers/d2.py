@@ -51,7 +51,8 @@ class D2Renderer:
 
         # Add title as a comment and direction
         if "title" in diagram.metadata:
-            lines.append(f"# {diagram.metadata['title']}")
+            title = diagram.metadata["title"].replace("\n", " ")
+            lines.append(f"# {title}")
             lines.append("")
 
         # Set direction based on metadata

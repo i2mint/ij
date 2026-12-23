@@ -6,6 +6,8 @@ gives valid source.
 """
 
 import re
+from itertools import chain, count
+from typing import Iterable
 
 # Letters, digits, spaces and the punctuation Mermaid reads literally. ``end`` is a keyword.
 _MERMAID_PLAIN = re.compile(r"(?!.*(?:\bend\b|--))\w[\w .,?!'-]*", re.ASCII)
@@ -25,7 +27,49 @@ def mermaid_text(text: str) -> str:
     """
     if _MERMAID_PLAIN.fullmatch(text):
         return text
-    return '"' + text.replace('"', "#quot;").replace("\n", "<br/>") + '"'
+    text = re.sub("^`", "#96;", text)  # a backtick at the start opens a Markdown text
+    return '"' + (text.replace('"', "#quot;").replace("\n", "<br/>") or " ") + '"'
+
+
+def mermaid_label(token: str) -> str:
+    """The text of a Mermaid label, which may be quoted (see :func:`mermaid_text`).
+
+    >>> print(mermaid_label('"say #quot;hi#quot;"'), mermaid_label("a"))
+    say "hi" a
+    """
+    if len(token) < 2 or not token[0] == token[-1] == '"':
+        return token
+    text = re.sub("^#96;", "`", token[1:-1].replace("#quot;", '"'))
+    return "" if text == " " else text
+
+
+# Words that Mermaid doesn't take for an id
+_MERMAID_KEYWORDS = frozenset(
+    """
+    call class classdef click default end flowchart graph href interpolate linkstyle
+    style subgraph
+    """.split()
+)
+
+
+def mermaid_ids(ids: Iterable[str]) -> dict[str, str]:
+    """For each id, the one to write in Mermaid: itself when it is a plain word.
+
+    >>> mermaid_ids(["n1", "a b", "a_b", "end"])
+    {'n1': 'n1', 'a b': 'a_b_2', 'a_b': 'a_b', 'end': 'end_'}
+    """
+    ids = list(ids)
+    is_plain = lambda x: re.fullmatch(r"\w+", x) and x.lower() not in _MERMAID_KEYWORDS
+    written = {x: x for x in ids if is_plain(x)}
+    taken = set(written)
+    for x in ids:
+        if x not in written:
+            word = re.sub(r"\W+", "_", x)
+            word = word if is_plain(word) else word + "_"
+            candidates = chain([word], (f"{word}_{n}" for n in count(2)))
+            written[x] = next(c for c in candidates if c not in taken)
+            taken.add(written[x])
+    return {x: written[x] for x in ids}
 
 
 def yaml_text(text: str) -> str:
@@ -71,10 +115,11 @@ def unquoted(text: str) -> str:
 
 DOT_KEYWORDS = frozenset("node edge graph digraph subgraph strict".split())
 
-#: Keys that set a property in D2, so that a node of that name needs quotes
+#: Keys that set a property in D2 (``_`` is the parent), so that a node of that name
+#: needs quotes
 D2_KEYWORDS = frozenset(
     """
-    3d animated bold border-radius class classes constraint desc direction double-border
+    _ 3d animated bold border-radius class classes constraint desc direction double-border
     fill fill-pattern filled font font-color font-size grid-columns grid-gap grid-rows
     height horizontal-gap icon italic label layers left link multiple near opacity
     scenarios shadow shape source-arrowhead steps stroke stroke-dash stroke-width style

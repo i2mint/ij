@@ -20,12 +20,16 @@ _STRING = r'"(?:\\.|[^"\\])*"' r"|'[^']*'"
 
 # An id: a quoted string, or a run of characters (spaces and single hyphens included)
 _ID = (
-    rf"""(?:{_STRING}|[^\s"'|:;{{}}\[\]<>#*&!@.-]"""
-    r"""(?:[^"'|:;{}\[\]<>#*\n-]|-(?![->]))*)"""
+    rf"""(?:{_STRING}|[^\s"'|:;{{}}\[\]()<>#*&!@.-]"""
+    r"""(?:[^"'|:;{}\[\]()<>#*\n-]|-(?![->]))*)"""
 )
 
-# A label: a quoted string, or everything up to a block or a comment
-_LABEL = rf"""(?:{_STRING}|[^\s"'|;{{}}\[#](?:(?!\s\#)[^;{{}}])*)"""
+# A label: a quoted string, or everything up to a block or a comment. ``@file`` is an
+# import, and ``null`` removes the node.
+_LABEL = (
+    rf"""(?:{_STRING}|(?!null\s*(?:\#|$)|[\s"'|;{{}}\[#@])"""
+    r"""(?:(?!\s\#)(?:\$\{[^{}]*\}|[^;{}]))+)"""
+)
 
 _NODE_PATTERN = re.compile(rf"(?P<id>{_ID})\s*:\s*(?P<label>{_LABEL})\s*(?P<rest>.*)")
 
@@ -38,8 +42,33 @@ _EDGE_PATTERN = re.compile(
 
 _SHAPE_PATTERN = re.compile(r"\bshape:\s*[\"']?([\w-]+)")
 
-# The start of a text block (``n1: |md``), which ends with the same bars
-_TEXT_BLOCK_PATTERN = re.compile(r":\s*(\|+[^\w\s|]?)\w*$")
+# The start of a text block (``n1: |md``), which goes on until the same bars
+_TEXT_BLOCK_PATTERN = re.compile(
+    rf"(?P<key>(?:{_STRING}|[^\"'|:])*):\s*(?P<bars>\|+[^\w\s|]?)\w*"
+)
+
+# What a line opens a block for, when it is not a node with a label
+_BLOCK_KEY_PATTERN = re.compile(rf"(?P<id>{_ID})\s*(?::\s*)?\{{")
+
+# Shapes whose block lists fields
+_SHAPES_WITH_FIELDS = {"sql_table", "class"}
+
+# Boards: blocks named by a keyword that hold nodes
+_BOARDS = {"layers", "scenarios", "steps"}
+
+# What an open block belongs to, when not to a node: something that holds no nodes
+# (properties, fields), or a container without a label
+_SKIPPED, _CONTAINER = object(), None
+
+
+def _depth_change(line: str) -> int:
+    """How many more blocks a line opens than it closes.
+
+    >>> _depth_change('a: "{" {'), _depth_change("} # {"), _depth_change("a: {shape: oval}")
+    (1, -1, 0)
+    """
+    line = re.sub(r"(?:^|\s)#.*", "", re.sub(_STRING, "", line))
+    return line.count("{") - line.count("}")
 
 
 def _text(token: str) -> str:
@@ -113,6 +142,7 @@ class D2Parser:
 
         lines = d2_text.strip().split("\n")
         i = 0
+        blocks = []  # what each open block belongs to: a node id, _SKIPPED or _CONTAINER
 
         while i < len(lines):
             line = lines[i].strip()
@@ -128,59 +158,65 @@ class D2Parser:
                 i += 1
                 continue
 
-            # Check for direction
-            if line.startswith("direction:"):
-                direction = line.split(":", 1)[1].strip()
-                self.metadata["direction"] = self._convert_direction(direction)
-                i += 1
+            change = _depth_change(line)
+            owner = blocks[-1] if blocks else None
+            opened = owner  # what a block that this line opens belongs to
+            i += 1
+
+            text_block = _TEXT_BLOCK_PATTERN.fullmatch(line)
+            if text_block:  # its lines are prose
+                bars = text_block["bars"][::-1]
+                ends = (n for n in range(i, len(lines)) if bars in lines[n])
+                end = next(ends, None)
+                if end is not None:
+                    i = end + 1
+                    change = _depth_change(lines[end].split(bars, 1)[1])
+                opened = _SKIPPED
+                line = text_block["key"]  # an edge, or nothing more to read
+
+            if change < 0:
+                del blocks[change:]
+            if owner == _SKIPPED or line.startswith("("):  # ``(a -> b)[0].style: ...``
+                blocks += [_SKIPPED] * change
                 continue
 
-            # Skip a text block: its lines are prose
-            text_block = _TEXT_BLOCK_PATTERN.search(line)
-            if text_block:
-                i += 1
-                while i < len(lines) and not lines[i].rstrip().endswith(
-                    text_block.group(1)[::-1]
-                ):
-                    i += 1
-                i += 1
+            # Check for direction
+            if not blocks and line.startswith("direction:"):
+                direction = line.split(":", 1)[1].strip()
+                self.metadata["direction"] = self._convert_direction(direction)
+                continue
+
+            # Check for the shape of the node this block is about
+            shape_match = _SHAPE_PATTERN.match(line)
+            if shape_match:
+                if owner in self.nodes:
+                    self.nodes[owner].node_type = self._node_type(shape_match)
+                if blocks and shape_match.group(1) in _SHAPES_WITH_FIELDS:
+                    blocks[-1] = _SKIPPED
+                blocks += [_SKIPPED] * change
                 continue
 
             # Check for node definition
             node_match = _NODE_PATTERN.match(line)
             if node_match:
-                i += 1
                 node_id, label = _text(node_match["id"]), _text(node_match["label"])
                 block = node_match["rest"]
-                is_word_with_string = re.match(r'\w+:\s*"', line)
+                has_block = block.startswith("{")
+                is_word_with_string = not blocks and re.match(r'\w+:\s*"', line)
                 if (
                     not is_word_with_string
                     and node_match["id"][0] not in "\"'"
                     and _sets_a_property(node_id)
                 ):
+                    blocks += [_SKIPPED] * change
                     continue
 
-                if not block.startswith("{"):
-                    if node_id not in self.nodes:
-                        self.nodes[node_id] = Node(
-                            id=node_id, label=label, node_type=NodeType.PROCESS
-                        )
-                    continue
-
-                # Parse node properties
-                if "}" not in block:
-                    while i < len(lines):
-                        prop_line = lines[i].strip()
-                        i += 1
-                        if prop_line == "}":
-                            break
-                        if prop_line.startswith("shape:"):
-                            block = prop_line
-                shape = _SHAPE_PATTERN.search(block)
-                node_type = self.SHAPE_TO_TYPE.get(
-                    shape and shape.group(1), NodeType.PROCESS
-                )
-                self.nodes[node_id] = Node(id=node_id, label=label, node_type=node_type)
+                if has_block or node_id not in self.nodes:
+                    shape_match = _SHAPE_PATTERN.search(block) if has_block else None
+                    self.nodes[node_id] = Node(
+                        id=node_id, label=label, node_type=self._node_type(shape_match)
+                    )
+                blocks += [node_id] * change
                 continue
 
             # Check for edge
@@ -207,10 +243,14 @@ class D2Parser:
                 self.edges.append(
                     Edge(source=source, target=target, label=label, edge_type=edge_type)
                 )
-                i += 1
-                continue
+                opened = _SKIPPED
+            elif change > 0 and opened != _SKIPPED:
+                key_match = _BLOCK_KEY_PATTERN.match(line)
+                key = key_match["id"] if key_match else "style"
+                is_property = _sets_a_property(key) and key.strip() not in _BOARDS
+                opened = _SKIPPED if is_property else _CONTAINER
 
-            i += 1
+            blocks += [opened] * change
 
         # Infer START/END for oval nodes
         self._infer_start_end()
@@ -250,6 +290,11 @@ class D2Parser:
             edge_type,
             bool(re.match(_ARROW, match["rest"])),
         )
+
+    def _node_type(self, shape_match: Optional[re.Match]) -> NodeType:
+        """The type of a node, given the match of its shape (if it says one)."""
+        shape = shape_match and shape_match.group(1)
+        return self.SHAPE_TO_TYPE.get(shape, NodeType.PROCESS)
 
     def _convert_direction(self, d2_direction: str) -> str:
         """Convert D2 direction to Mermaid direction."""

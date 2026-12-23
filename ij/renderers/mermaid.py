@@ -4,9 +4,10 @@ Converts DiagramIR to Mermaid syntax, following the research recommendation
 to use Mermaid for its GitHub integration and simplicity.
 """
 
+from dataclasses import replace
 from typing import Dict, Optional
 from ..core import DiagramIR, EdgeType, NodeType
-from .._quoting import mermaid_text, yaml_text
+from .._quoting import mermaid_ids, mermaid_text, yaml_text
 
 
 class MermaidRenderer:
@@ -64,13 +65,15 @@ class MermaidRenderer:
             lines.insert(0, f"---\ntitle: {title}\n---")
 
         # Render nodes
+        ids = mermaid_ids(node.id for node in diagram.nodes)
         for node in diagram.nodes:
-            node_def = self._render_node(node)
+            node_def = self._render_node(replace(node, id=ids[node.id]))
             lines.append(f"    {node_def}")
 
         # Render edges
         for edge in diagram.edges:
-            edge_def = self._render_edge(edge)
+            source, target = ids[edge.source], ids[edge.target]
+            edge_def = self._render_edge(replace(edge, source=source, target=target))
             lines.append(f"    {edge_def}")
 
         return "\n".join(lines)

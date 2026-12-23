@@ -15,6 +15,7 @@ import re
 import warnings
 from typing import Dict, List
 
+from .._quoting import mermaid_label
 from ..core import DiagramIR, Edge, EdgeType, Node, NodeType
 
 
@@ -305,7 +306,7 @@ class MermaidParser:
                 Edge(
                     source=source,
                     target=target,
-                    label=self._label_text(label.strip()) if label else None,
+                    label=mermaid_label(label.strip()) if label else None,
                     edge_type=self.ARROW_TO_EDGE_TYPE.get(arrow, EdgeType.DIRECT),
                 )
             )
@@ -355,13 +356,6 @@ class MermaidParser:
         return endpoint
 
     @staticmethod
-    def _label_text(label: str) -> str:
-        """The text of a label: without its double quotes, if it has any."""
-        if len(label) > 1 and label[0] == label[-1] == '"':
-            return label[1:-1].replace("#quot;", '"')
-        return label
-
-    @staticmethod
     def _title_text(title: str) -> str:
         """The text of a title, which may be a quoted YAML string."""
         if len(title) > 1 and title[0] == title[-1] == '"':
@@ -377,7 +371,7 @@ class MermaidParser:
             node_type: Shape-derived node type; a START whose label reads like a
                 terminus (see END_LABEL_WORDS) is recorded as an END
         """
-        label = self._label_text(label)
+        label = mermaid_label(label)
         if node_type == NodeType.START and any(
             word in label.lower() for word in self.END_LABEL_WORDS
         ):
