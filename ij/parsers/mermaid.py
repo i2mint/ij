@@ -15,6 +15,7 @@ import re
 import warnings
 from typing import Dict, List
 
+from .._node_types import mentions
 from .._quoting import mermaid_label
 from ..core import DiagramIR, Edge, EdgeType, Node, NodeType
 
@@ -372,9 +373,7 @@ class MermaidParser:
                 terminus (see END_LABEL_WORDS) is recorded as an END
         """
         label = mermaid_label(label)
-        if node_type == NodeType.START and any(
-            word in label.lower() for word in self.END_LABEL_WORDS
-        ):
+        if node_type == NodeType.START and mentions(label, self.END_LABEL_WORDS):
             node_type = NodeType.END
 
         if node_id not in self.nodes:

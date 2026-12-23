@@ -5,9 +5,26 @@ following research recommendations for code-to-diagram generation.
 """
 
 import ast
-from typing import Dict, List, Optional, Set
+from dataclasses import dataclass, field
+from typing import List, NamedTuple, Optional, Sequence
 
 from ..core import DiagramIR, Edge, EdgeType, Node, NodeType
+
+
+class _OpenEnd(NamedTuple):
+    """Where the flow goes on from: a node, and the label of the edge that will leave it."""
+
+    node: Node
+    label: Optional[str] = None
+
+
+@dataclass
+class _Jumps:
+    """The open ends of the statements that leave a block early."""
+
+    exits: List[_OpenEnd] = field(default_factory=list)  # return, raise
+    breaks: List[_OpenEnd] = field(default_factory=list)
+    continues: List[_OpenEnd] = field(default_factory=list)
 
 
 class PythonCodeAnalyzer:
@@ -71,15 +88,15 @@ class PythonCodeAnalyzer:
         diagram.add_node(start_node)
 
         # Analyze function body
-        last_node = start_node
-        for stmt in func_def.body:
-            last_node = self._analyze_statement(stmt, last_node, diagram)
+        jumps = _Jumps()
+        ends = self._analyze_block(
+            func_def.body, [_OpenEnd(start_node)], diagram, jumps
+        )
 
-        # Create end node
-        end_node = self._create_node(f"End {func_def.name}", NodeType.END)
-        diagram.add_node(end_node)
-        if last_node:
-            diagram.add_edge(Edge(source=last_node.id, target=end_node.id))
+        # Create end node, where the body and every return lead
+        self._add_step(
+            f"End {func_def.name}", [*ends, *jumps.exits], diagram, NodeType.END
+        )
 
         return diagram
 
@@ -191,144 +208,119 @@ class PythonCodeAnalyzer:
 
         return diagram
 
+    # The flow of control. Each ``_analyze_*`` method takes the open ends that lead to a
+    # statement, links them to it, and returns the open ends it leaves for the next one.
+
+    def _analyze_block(
+        self,
+        stmts: Sequence[ast.stmt],
+        ends: List[_OpenEnd],
+        diagram: DiagramIR,
+        jumps: _Jumps,
+    ) -> List[_OpenEnd]:
+        """Analyze statements in sequence, up to the one that no path goes past."""
+        for stmt in stmts:
+            if not ends:
+                break
+            ends = self._analyze_statement(stmt, ends, diagram, jumps)
+        return ends
+
     def _analyze_statement(
-        self, stmt: ast.stmt, prev_node: Node, diagram: DiagramIR
-    ) -> Node:
-        """Analyze a single statement and add to diagram.
-
-        Returns the last node created.
-        """
+        self,
+        stmt: ast.stmt,
+        ends: List[_OpenEnd],
+        diagram: DiagramIR,
+        jumps: _Jumps,
+    ) -> List[_OpenEnd]:
+        """Analyze a single statement and add to diagram."""
         if isinstance(stmt, ast.If):
-            return self._analyze_if(stmt, prev_node, diagram)
+            return self._analyze_if(stmt, ends, diagram, jumps)
         elif isinstance(stmt, ast.While):
-            return self._analyze_while(stmt, prev_node, diagram)
+            condition = self._expr_to_string(stmt.test)
+            return self._analyze_loop(
+                condition, stmt.body, ends, diagram, jumps, label="Continue"
+            )
         elif isinstance(stmt, ast.For):
-            return self._analyze_for(stmt, prev_node, diagram)
-        elif isinstance(stmt, ast.Return):
-            return self._analyze_return(stmt, prev_node, diagram)
-        elif isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
-            return self._analyze_call(stmt.value, prev_node, diagram)
-        else:
-            # Generic statement
-            node = self._create_node(self._stmt_to_string(stmt), NodeType.PROCESS)
-            diagram.add_node(node)
-            diagram.add_edge(Edge(source=prev_node.id, target=node.id))
-            return node
-
-    def _analyze_if(self, stmt: ast.If, prev_node: Node, diagram: DiagramIR) -> Node:
-        """Analyze an if statement."""
-        # Decision node
-        condition = self._expr_to_string(stmt.test)
-        decision_node = self._create_node(condition, NodeType.DECISION)
-        diagram.add_node(decision_node)
-        diagram.add_edge(Edge(source=prev_node.id, target=decision_node.id))
-
-        # True branch
-        last_true = decision_node
-        for body_stmt in stmt.body:
-            last_true = self._analyze_statement(body_stmt, last_true, diagram)
-
-        # Update edge to decision to have "Yes" label
-        if last_true != decision_node:
-            # Find and update the first edge from decision
-            for edge in diagram.edges:
-                if edge.source == decision_node.id and edge.target == last_true.id:
-                    edge.label = "Yes"
-                    break
-
-        # False branch
-        last_false = decision_node
-        if stmt.orelse:
-            for else_stmt in stmt.orelse:
-                last_false = self._analyze_statement(else_stmt, last_false, diagram)
-            # Update edge to have "No" label
-            if last_false != decision_node:
-                for edge in diagram.edges:
-                    if edge.source == decision_node.id and edge.target == last_false.id:
-                        edge.label = "No"
-                        break
-
-        # For simplicity, return the last node from true branch
-        # In a real implementation, you might want to merge branches
-        return last_true if last_true != decision_node else last_false
-
-    def _analyze_while(
-        self, stmt: ast.While, prev_node: Node, diagram: DiagramIR
-    ) -> Node:
-        """Analyze a while loop."""
-        condition = self._expr_to_string(stmt.test)
-        decision_node = self._create_node(condition, NodeType.DECISION)
-        diagram.add_node(decision_node)
-        diagram.add_edge(Edge(source=prev_node.id, target=decision_node.id))
-
-        # Loop body
-        last_body = decision_node
-        for body_stmt in stmt.body:
-            last_body = self._analyze_statement(body_stmt, last_body, diagram)
-
-        # Loop back
-        diagram.add_edge(
-            Edge(
-                source=last_body.id,
-                target=decision_node.id,
-                edge_type=EdgeType.CONDITIONAL,
-                label="Continue",
+            target = self._expr_to_string(stmt.target)
+            iter_expr = self._expr_to_string(stmt.iter)
+            return self._analyze_loop(
+                f"For {target} in {iter_expr}", stmt.body, ends, diagram, jumps
             )
-        )
 
-        return decision_node
-
-    def _analyze_for(self, stmt: ast.For, prev_node: Node, diagram: DiagramIR) -> Node:
-        """Analyze a for loop."""
-        target = self._expr_to_string(stmt.target)
-        iter_expr = self._expr_to_string(stmt.iter)
-        loop_label = f"For {target} in {iter_expr}"
-
-        loop_node = self._create_node(loop_label, NodeType.DECISION)
-        diagram.add_node(loop_node)
-        diagram.add_edge(Edge(source=prev_node.id, target=loop_node.id))
-
-        # Loop body
-        last_body = loop_node
-        for body_stmt in stmt.body:
-            last_body = self._analyze_statement(body_stmt, last_body, diagram)
-
-        # Loop back
-        diagram.add_edge(
-            Edge(
-                source=last_body.id,
-                target=loop_node.id,
-                edge_type=EdgeType.CONDITIONAL,
-            )
-        )
-
-        return loop_node
-
-    def _analyze_return(
-        self, stmt: ast.Return, prev_node: Node, diagram: DiagramIR
-    ) -> Node:
-        """Analyze a return statement."""
-        if stmt.value:
-            label = f"Return {self._expr_to_string(stmt.value)}"
+        node = self._add_step(self._step_label(stmt), ends, diagram)
+        if isinstance(stmt, (ast.Return, ast.Raise)):
+            jumps.exits.append(_OpenEnd(node))
+        elif isinstance(stmt, ast.Break):
+            jumps.breaks.append(_OpenEnd(node))
+        elif isinstance(stmt, ast.Continue):
+            jumps.continues.append(_OpenEnd(node))
         else:
-            label = "Return"
+            return [_OpenEnd(node)]
+        return []
 
-        node = self._create_node(label, NodeType.PROCESS)
-        diagram.add_node(node)
-        diagram.add_edge(Edge(source=prev_node.id, target=node.id))
-        return node
+    def _analyze_if(
+        self, stmt: ast.If, ends: List[_OpenEnd], diagram: DiagramIR, jumps: _Jumps
+    ) -> List[_OpenEnd]:
+        """Analyze an if statement: both branches lead to what follows it."""
+        decision_node = self._add_step(
+            self._expr_to_string(stmt.test), ends, diagram, NodeType.DECISION
+        )
+        open_ends = []
+        for branch, label in ((stmt.body, "Yes"), (stmt.orelse, "No")):
+            open_ends += self._analyze_block(
+                branch, [_OpenEnd(decision_node, label)], diagram, jumps
+            )
+        return open_ends
 
-    def _analyze_call(
-        self, call: ast.Call, prev_node: Node, diagram: DiagramIR
+    def _analyze_loop(
+        self,
+        title: str,
+        body: Sequence[ast.stmt],
+        ends: List[_OpenEnd],
+        diagram: DiagramIR,
+        jumps: _Jumps,
+        *,
+        label: Optional[str] = None,
+    ) -> List[_OpenEnd]:
+        """Analyze a loop: its body leads back to it, with edges labelled ``label``."""
+        loop_node = self._add_step(title, ends, diagram, NodeType.DECISION)
+        loop_jumps = _Jumps(exits=jumps.exits)
+        body_ends = self._analyze_block(
+            body, [_OpenEnd(loop_node)], diagram, loop_jumps
+        )
+        for end in [*body_ends, *loop_jumps.continues]:
+            diagram.add_edge(
+                Edge(
+                    source=end.node.id,
+                    target=loop_node.id,
+                    edge_type=EdgeType.CONDITIONAL,
+                    label=end.label or label,
+                )
+            )
+        return [_OpenEnd(loop_node), *loop_jumps.breaks]
+
+    def _step_label(self, stmt: ast.stmt) -> str:
+        """The label of a statement that is one step of the flow."""
+        if isinstance(stmt, ast.Return):
+            value = f" {self._expr_to_string(stmt.value)}" if stmt.value else ""
+            return f"Return{value}"
+        if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
+            args = ", ".join(map(self._expr_to_string, stmt.value.args))
+            return f"{self._expr_to_string(stmt.value.func)}({args})"
+        return self._stmt_to_string(stmt)
+
+    def _add_step(
+        self,
+        label: str,
+        ends: List[_OpenEnd],
+        diagram: DiagramIR,
+        node_type: NodeType = NodeType.PROCESS,
     ) -> Node:
-        """Analyze a function call."""
-        func_name = self._expr_to_string(call.func)
-        args = [self._expr_to_string(arg) for arg in call.args]
-        label = f"{func_name}({', '.join(args) if args else ''})"
-
-        node = self._create_node(label, NodeType.PROCESS)
+        """Add a node, and an edge to it from each open end."""
+        node = self._create_node(label, node_type)
         diagram.add_node(node)
-        diagram.add_edge(Edge(source=prev_node.id, target=node.id))
+        for end in ends:
+            diagram.add_edge(Edge(end.node.id, node.id, label=end.label))
         return node
 
     def _create_node(self, label: str, node_type: NodeType = NodeType.PROCESS) -> Node:
