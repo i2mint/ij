@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 1.885474681854248,
+  "commit_message": "Labels, ids, directions and D2 shapes survive a round trip\n\n- Mermaid: an apostrophe inside a label no longer hides the edge; labels and\n  titles that need quotes get them, and are read back without; the diagram's\n  own direction is written; TB is read as TD.\n- D2: styles are written beside the shape and dashes after the target; the\n  parser reads unquoted labels, ids that are not plain words, escaped quotes,\n  one-line blocks, and labels on every kind of edge.\n- DOT: ids that are not plain words are quoted.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "6f4c98d279cc9ac5d2eadf357bdc59e81c77dd1a",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 460,
+      "comment_lines_ratio": 0.05577109602327837,
+      "docs_lines": 1579,
+      "empty_lines": 1659,
+      "empty_lines_ratio": 0.20113967022308438,
+      "files_analyzed": 43,
+      "function_lines": 6718,
+      "function_lines_ratio": 0.8145004849660524,
+      "mean_lines_per_function": 25.739463601532567,
+      "num_classes": 52,
+      "num_functions": 261,
+      "pypi_version": "0.1.20",
+      "total_lines": 8248
+    },
+    "wily": {
+      "cyclomatic_avg": 3.8924914675767917,
+      "files_analyzed": 70,
+      "maintainability_index": 64.42684719539366,
+      "total_loc": 13418
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-11-26T12:55:51Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/ij/actions/runs/45824185289",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-23T16:25:52.965152Z",
+  "workflow_status": {}
+}
