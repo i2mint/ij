@@ -261,3 +261,17 @@ def test_an_endless_loop_is_left_by_break_and_return_only():
     assert _edges(diagram) == [
         ("Start f", "True", ""), ("True", "a()", ""), ("a()", "True", "Continue")
     ]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "block",
+    [
+        ("try:", "    x = get()", "    break", "except E:", "    wait()"),
+        ("with lock:", "    if done():", "        return x"),
+        ("match get():", "    case 1:", "        break"),
+    ],
+)
+def test_what_follows_a_loop_that_a_block_may_leave_is_kept(block):
+    diagram = _flow("while True:", *(f"    {line}" for line in block), "use(x)")
+    assert ("True", "use(x)", "") in _edges(diagram)
+    assert _labels(diagram)[-1] == "End f"

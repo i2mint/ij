@@ -11,6 +11,14 @@ from typing import List, NamedTuple, Optional, Sequence, Union
 from ..core import DiagramIR, Edge, EdgeType, Node, NodeType
 
 
+# Statements drawn as one step, with the ``break`` or ``return`` they may hold
+_BLOCKS_IN_ONE_STEP = tuple(
+    getattr(ast, name)
+    for name in ("Try", "TryStar", "With", "AsyncWith", "AsyncFor", "Match")
+    if hasattr(ast, name)
+)
+
+
 class _OpenEnd(NamedTuple):
     """Where the flow goes on from: a node, and the label of the edge that will leave it."""
 
@@ -298,7 +306,13 @@ class PythonCodeAnalyzer:
                 )
             )
         test = getattr(stmt, "test", None)
-        is_endless = isinstance(test, ast.Constant) and test.value  # ``while True``
+        is_endless = (  # ``while True``, if all its ways out are drawn
+            isinstance(test, ast.Constant)
+            and test.value
+            and not any(
+                isinstance(node, _BLOCKS_IN_ONE_STEP) for node in ast.walk(stmt)
+            )
+        )
         finished = [] if is_endless else [_OpenEnd(loop_node)]
         finished = self._analyze_block(stmt.orelse, finished, diagram, jumps)
         return [*finished, *loop_jumps.breaks]
