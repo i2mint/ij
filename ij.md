@@ -1,4 +1,4 @@
-> built 2026-12-23 17:02 UTC from 83b8e0e (master) · ij 0.1.21. Details: build_info.json
+> built 2026-12-23 17:16 UTC from f1431a4 (master) · ij 0.1.22. Details: build_info.json
 
 # index.html.md
 
@@ -6602,18 +6602,20 @@ Quickly serve a diagram in browser.
 
 # About this build
 
-This documentation was built on **2026-12-23 17:02 UTC** from commit 83b8e0e on branch master, for **ij 0.1.21** (from pyproject.toml).
+This documentation was built on **2026-12-23 17:16 UTC** from commit f1431a4 on branch master, for **ij 0.1.22** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.22) is ahead of the latest release on PyPI (0.1.21): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 83b8e0ede3963f500ea3dee9d614491a34c78e92 |
+| Commit              | f1431a4726ceb891fd7aac3452393fb1ff90ae5a |
 | Branch              | master                                   |
-| Tags at this commit | 0.1.21                                   |
+| Tags at this commit | 0.1.22                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/ij             |
 
@@ -6622,9 +6624,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/ij                                                                     |
-| Run          | 51388421880                                                                   |
+| Run          | 51391728398                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | b1a5a98a50800a52d6ba42a76ed874a94aade9fb (in the history of the built commit) |
+| Event commit | f0dfa22a4597b7624218218c3a8cc6d990de3ffc (in the history of the built commit) |
 
 ## Tools
 
@@ -6649,13 +6651,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.21, the same as the documented version.
+Latest release: 0.1.21, older than the documented version (0.1.22).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/ij && cd ij
-git checkout 83b8e0ede3963f500ea3dee9d614491a34c78e92
+git checkout f1431a4726ceb891fd7aac3452393fb1ff90ae5a
 pip install "epythet==0.2.31"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

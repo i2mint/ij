@@ -48,7 +48,7 @@
 - [ij.validation](_autosummary/ij.validation.html.md): Diagram validation and linting.
 - [ij.viewer](_autosummary/ij.viewer.html.md): Interactive web viewer for diagrams.
 - [ij.viewer.server](_autosummary/ij.viewer.server.html.md): Web server for interactive diagram viewing.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 17:02 UTC from commit 83b8e0e on branch master, for ij 0....
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 17:16 UTC from commit f1431a4 on branch master, for ij 0....
 
 ## Optional
 

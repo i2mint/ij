@@ -317,6 +317,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._node_types</span><span class="w"> </span><span class="kn">import</span> <span class="n">mentions</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._quoting</span><span class="w"> </span><span class="kn">import</span> <span class="n">mermaid_label</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..core</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiagramIR</span><span class="p">,</span> <span class="n">Edge</span><span class="p">,</span> <span class="n">EdgeType</span><span class="p">,</span> <span class="n">Node</span><span class="p">,</span> <span class="n">NodeType</span>
 
@@ -682,9 +683,7 @@
 <span class="sd">                terminus (see END_LABEL_WORDS) is recorded as an END</span>
 <span class="sd">        """</span>
         <span class="n">label</span> <span class="o">=</span> <span class="n">mermaid_label</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">node_type</span> <span class="o">==</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">START</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span>
-            <span class="n">word</span> <span class="ow">in</span> <span class="n">label</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">END_LABEL_WORDS</span>
-        <span class="p">):</span>
+        <span class="k">if</span> <span class="n">node_type</span> <span class="o">==</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">START</span> <span class="ow">and</span> <span class="n">mentions</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">END_LABEL_WORDS</span><span class="p">):</span>
             <span class="n">node_type</span> <span class="o">=</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">END</span>
 
         <span class="k">if</span> <span class="n">node_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
@@ -752,7 +751,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=a4d587c1"></script>
+</div><script src="../../../_static/documentation_options.js?v=84641d2a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

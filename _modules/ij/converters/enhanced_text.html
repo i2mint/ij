@@ -310,7 +310,8 @@
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._node_types</span><span class="w"> </span><span class="kn">import</span> <span class="n">mentions</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..core</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiagramIR</span><span class="p">,</span> <span class="n">Edge</span><span class="p">,</span> <span class="n">EdgeType</span><span class="p">,</span> <span class="n">Node</span><span class="p">,</span> <span class="n">NodeType</span>
 
 
@@ -358,17 +359,17 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">node_counter</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">nodes_created</span> <span class="o">=</span> <span class="p">{}</span>
 
-        <span class="c1"># Detect and handle different patterns</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_contains_conditional</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_parse_conditional</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">_contains_parallel</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_parse_parallel</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">_contains_loop</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_parse_loop</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># Use simple parsing</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_parse_simple</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
+        <span class="c1"># Detect and handle different patterns. A text may contain the words of a pattern</span>
+        <span class="c1"># without having its form: the parser then says so, and the next one is tried.</span>
+        <span class="k">for</span> <span class="n">is_candidate</span><span class="p">,</span> <span class="n">parse</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_contains_conditional</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parse_conditional</span><span class="p">),</span>
+            <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_contains_parallel</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parse_parallel</span><span class="p">),</span>
+            <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_contains_loop</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parse_loop</span><span class="p">),</span>
+        <span class="p">):</span>
+            <span class="k">if</span> <span class="n">is_candidate</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="ow">and</span> <span class="n">parse</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">diagram</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">diagram</span>
 
+        <span class="bp">self</span><span class="o">.</span><span class="n">_parse_simple</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">diagram</span></div>
 
 
@@ -390,166 +391,124 @@
 <span class="w">        </span><span class="sd">"""Check if text contains loops."""</span>
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\b(while|repeat|loop|until)\b"</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">))</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_parse_conditional</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">diagram</span><span class="p">:</span> <span class="n">DiagramIR</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Parse text with conditional branches."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_parse_conditional</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">diagram</span><span class="p">:</span> <span class="n">DiagramIR</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Parse text with conditional branches. False if it does not have the form."""</span>
         <span class="c1"># Pattern: "... If condition: action1, else: action2 ..."</span>
         <span class="n">pattern</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"(.+?)\s+[Ii]f\s+(.+?):\s*([^,]+),?\s*else:\s*(.+?)(?:\s*-&gt;|\s*\.|$)"</span>
         <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">match</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">before</span><span class="p">,</span> <span class="n">condition</span><span class="p">,</span> <span class="n">true_action</span><span class="p">,</span> <span class="n">false_action</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="o">.</span><span class="n">strip</span><span class="p">,</span> <span class="n">match</span><span class="o">.</span><span class="n">groups</span><span class="p">())</span>
 
-        <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
-            <span class="n">before</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-            <span class="n">condition</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-            <span class="n">true_action</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-            <span class="n">false_action</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="n">previous</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_steps_before</span><span class="p">(</span><span class="n">before</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
+        <span class="n">decision_node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_step</span><span class="p">(</span><span class="n">condition</span><span class="p">,</span> <span class="n">diagram</span><span class="p">,</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">DECISION</span><span class="p">)</span>
+        <span class="n">decision_node</span><span class="o">.</span><span class="n">node_type</span> <span class="o">=</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">DECISION</span>  <span class="c1"># it may have been a step before</span>
+        <span class="k">if</span> <span class="n">previous</span> <span class="ow">and</span> <span class="n">previous</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">decision_node</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_link</span><span class="p">(</span><span class="n">previous</span><span class="p">,</span> <span class="n">decision_node</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">action</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">((</span><span class="n">true_action</span><span class="p">,</span> <span class="s2">"Yes"</span><span class="p">),</span> <span class="p">(</span><span class="n">false_action</span><span class="p">,</span> <span class="s2">"No"</span><span class="p">)):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_link</span><span class="p">(</span><span class="n">decision_node</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_step</span><span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="n">diagram</span><span class="p">),</span> <span class="n">diagram</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>
 
-            <span class="c1"># Parse before steps</span>
-            <span class="k">if</span> <span class="n">before</span> <span class="ow">and</span> <span class="n">before</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"begin"</span><span class="p">]:</span>
-                <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s*-&gt;\s*"</span><span class="p">,</span> <span class="n">before</span><span class="p">):</span>
-                    <span class="n">step</span> <span class="o">=</span> <span class="n">step</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-                    <span class="k">if</span> <span class="n">step</span><span class="p">:</span>
-                        <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_node</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
-                        <span class="n">diagram</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-
-            <span class="c1"># Create decision node</span>
-            <span class="n">decision_node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_node</span><span class="p">(</span><span class="n">condition</span><span class="p">,</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">DECISION</span><span class="p">)</span>
-            <span class="n">diagram</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">decision_node</span><span class="p">)</span>
-
-            <span class="c1"># Create branches</span>
-            <span class="n">true_node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_node</span><span class="p">(</span><span class="n">true_action</span><span class="p">)</span>
-            <span class="n">false_node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_node</span><span class="p">(</span><span class="n">false_action</span><span class="p">)</span>
-            <span class="n">diagram</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">true_node</span><span class="p">)</span>
-            <span class="n">diagram</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">false_node</span><span class="p">)</span>
-
-            <span class="c1"># Connect decision to branches</span>
-            <span class="n">diagram</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span>
-                <span class="n">Edge</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">decision_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">true_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Yes"</span><span class="p">)</span>
-            <span class="p">)</span>
-            <span class="n">diagram</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span>
-                <span class="n">Edge</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">decision_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">false_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"No"</span><span class="p">)</span>
-            <span class="p">)</span>
-
-            <span class="c1"># Connect previous nodes</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">diagram</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">3</span><span class="p">:</span>
-                <span class="n">prev_node</span> <span class="o">=</span> <span class="n">diagram</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="o">-</span><span class="mi">4</span><span class="p">]</span>  <span class="c1"># Node before decision</span>
-                <span class="n">diagram</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">Edge</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">prev_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">decision_node</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_parse_parallel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">diagram</span><span class="p">:</span> <span class="n">DiagramIR</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Parse text with parallel flows."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_parse_parallel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">diagram</span><span class="p">:</span> <span class="n">DiagramIR</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Parse text with parallel flows. False if it does not have the form."""</span>
         <span class="c1"># Pattern: "[parallel: A, B, C]"</span>
-        <span class="n">pattern</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"\[parallel:\s*([^\]]+)\]"</span>
-        <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\[parallel:\s*([^\]]+)\]"</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">match</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
 
-        <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
-            <span class="c1"># Get steps before and after parallel</span>
-            <span class="n">before</span> <span class="o">=</span> <span class="n">text</span><span class="p">[:</span> <span class="n">match</span><span class="o">.</span><span class="n">start</span><span class="p">()]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-            <span class="n">after</span> <span class="o">=</span> <span class="n">text</span><span class="p">[</span><span class="n">match</span><span class="o">.</span><span class="n">end</span><span class="p">()</span> <span class="p">:]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-            <span class="n">parallel_steps</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)]</span>
+        <span class="n">previous</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_steps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_split_steps</span><span class="p">(</span><span class="n">text</span><span class="p">[:</span> <span class="n">match</span><span class="o">.</span><span class="n">start</span><span class="p">()]),</span> <span class="n">diagram</span><span class="p">)</span>
+        <span class="n">parallel_nodes</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">filter</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="o">.</span><span class="n">strip</span><span class="p">,</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">))):</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_step</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
+            <span class="n">parallel_nodes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">previous</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_link</span><span class="p">(</span><span class="n">previous</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
 
-            <span class="c1"># Parse before</span>
-            <span class="n">prev_node</span> <span class="o">=</span> <span class="kc">None</span>
-            <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s*-&gt;\s*"</span><span class="p">,</span> <span class="n">before</span><span class="p">):</span>
-                <span class="n">step</span> <span class="o">=</span> <span class="n">step</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-                <span class="k">if</span> <span class="n">step</span><span class="p">:</span>
-                    <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_node</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
-                    <span class="n">diagram</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-                    <span class="k">if</span> <span class="n">prev_node</span><span class="p">:</span>
-                        <span class="n">diagram</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">Edge</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">prev_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
-                    <span class="n">prev_node</span> <span class="o">=</span> <span class="n">node</span>
+        <span class="c1"># The parallel steps join at the first step after them</span>
+        <span class="n">steps_after</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_split_steps</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="n">match</span><span class="o">.</span><span class="n">end</span><span class="p">()</span> <span class="p">:])</span>
+        <span class="k">if</span> <span class="n">steps_after</span><span class="p">:</span>
+            <span class="n">join</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_step</span><span class="p">(</span><span class="n">steps_after</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">diagram</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">parallel_nodes</span> <span class="ow">or</span> <span class="nb">filter</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">[</span><span class="n">previous</span><span class="p">]):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_link</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">join</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_add_steps</span><span class="p">(</span><span class="n">steps_after</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">diagram</span><span class="p">,</span> <span class="n">previous</span><span class="o">=</span><span class="n">join</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>
 
-            <span class="c1"># Create parallel nodes</span>
-            <span class="n">parallel_nodes</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">parallel_steps</span><span class="p">:</span>
-                <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_node</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
-                <span class="n">diagram</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-                <span class="n">parallel_nodes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-
-                <span class="c1"># Connect from previous</span>
-                <span class="k">if</span> <span class="n">prev_node</span><span class="p">:</span>
-                    <span class="n">diagram</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">Edge</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">prev_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
-
-            <span class="c1"># Parse after</span>
-            <span class="k">if</span> <span class="n">after</span><span class="p">:</span>
-                <span class="n">after</span> <span class="o">=</span> <span class="n">after</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"-&gt;"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-                <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s*-&gt;\s*"</span><span class="p">,</span> <span class="n">after</span><span class="p">):</span>
-                    <span class="n">step</span> <span class="o">=</span> <span class="n">step</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-                    <span class="k">if</span> <span class="n">step</span><span class="p">:</span>
-                        <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_node</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
-                        <span class="n">diagram</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-
-                        <span class="c1"># Connect all parallel nodes to this</span>
-                        <span class="k">for</span> <span class="n">pnode</span> <span class="ow">in</span> <span class="n">parallel_nodes</span><span class="p">:</span>
-                            <span class="n">diagram</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">Edge</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">pnode</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
-
-                        <span class="n">prev_node</span> <span class="o">=</span> <span class="n">node</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_parse_loop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">diagram</span><span class="p">:</span> <span class="n">DiagramIR</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Parse text with loops."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_parse_loop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">diagram</span><span class="p">:</span> <span class="n">DiagramIR</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Parse text with loops. False if it does not have the form."""</span>
         <span class="c1"># Pattern: "... while condition: action ..."</span>
-        <span class="n">pattern</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"(.+?)\s+(while|repeat|loop)\s+(.+?):\s*(.+?)(?:\s*-&gt;|\s*\.|$)"</span>
+        <span class="n">pattern</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"(.+?)\s+(?:while|repeat|loop)\s+(.+?):\s*(.+?)(?:\s*-&gt;|\s*\.|$)"</span>
         <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">match</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">before</span><span class="p">,</span> <span class="n">condition</span><span class="p">,</span> <span class="n">action</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="o">.</span><span class="n">strip</span><span class="p">,</span> <span class="n">match</span><span class="o">.</span><span class="n">groups</span><span class="p">())</span>
 
-        <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
-            <span class="n">before</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-            <span class="n">loop_type</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-            <span class="n">condition</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-            <span class="n">action</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-
-            <span class="c1"># Parse before steps</span>
-            <span class="n">prev_node</span> <span class="o">=</span> <span class="kc">None</span>
-            <span class="k">if</span> <span class="n">before</span> <span class="ow">and</span> <span class="n">before</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"begin"</span><span class="p">]:</span>
-                <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s*-&gt;\s*"</span><span class="p">,</span> <span class="n">before</span><span class="p">):</span>
-                    <span class="n">step</span> <span class="o">=</span> <span class="n">step</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-                    <span class="k">if</span> <span class="n">step</span><span class="p">:</span>
-                        <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_node</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
-                        <span class="n">diagram</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-                        <span class="k">if</span> <span class="n">prev_node</span><span class="p">:</span>
-                            <span class="n">diagram</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">Edge</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">prev_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
-                        <span class="n">prev_node</span> <span class="o">=</span> <span class="n">node</span>
-
-            <span class="c1"># Create loop decision</span>
-            <span class="n">decision_node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_node</span><span class="p">(</span><span class="n">condition</span><span class="p">,</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">DECISION</span><span class="p">)</span>
-            <span class="n">diagram</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">decision_node</span><span class="p">)</span>
-
-            <span class="k">if</span> <span class="n">prev_node</span><span class="p">:</span>
-                <span class="n">diagram</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">Edge</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">prev_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">decision_node</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
-
-            <span class="c1"># Create loop action</span>
-            <span class="n">action_node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_node</span><span class="p">(</span><span class="n">action</span><span class="p">)</span>
-            <span class="n">diagram</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">action_node</span><span class="p">)</span>
-
-            <span class="c1"># Create loop edges</span>
-            <span class="n">diagram</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span>
-                <span class="n">Edge</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">decision_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">action_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Continue"</span><span class="p">)</span>
-            <span class="p">)</span>
-            <span class="n">diagram</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span>
-                <span class="n">Edge</span><span class="p">(</span>
-                    <span class="n">source</span><span class="o">=</span><span class="n">action_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
-                    <span class="n">target</span><span class="o">=</span><span class="n">decision_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
-                    <span class="n">edge_type</span><span class="o">=</span><span class="n">EdgeType</span><span class="o">.</span><span class="n">CONDITIONAL</span><span class="p">,</span>
-                <span class="p">)</span>
-            <span class="p">)</span>
+        <span class="n">previous</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_steps_before</span><span class="p">(</span><span class="n">before</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
+        <span class="n">decision_node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_step</span><span class="p">(</span><span class="n">condition</span><span class="p">,</span> <span class="n">diagram</span><span class="p">,</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">DECISION</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">previous</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_link</span><span class="p">(</span><span class="n">previous</span><span class="p">,</span> <span class="n">decision_node</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
+        <span class="n">action_node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_step</span><span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_link</span><span class="p">(</span><span class="n">decision_node</span><span class="p">,</span> <span class="n">action_node</span><span class="p">,</span> <span class="n">diagram</span><span class="p">,</span> <span class="s2">"Continue"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_link</span><span class="p">(</span><span class="n">action_node</span><span class="p">,</span> <span class="n">decision_node</span><span class="p">,</span> <span class="n">diagram</span><span class="p">,</span> <span class="n">edge_type</span><span class="o">=</span><span class="n">EdgeType</span><span class="o">.</span><span class="n">CONDITIONAL</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_parse_simple</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">diagram</span><span class="p">:</span> <span class="n">DiagramIR</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Parse simple linear flow."""</span>
-        <span class="c1"># Split by arrows or line breaks</span>
-        <span class="n">steps</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">steps</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_split_steps</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="n">types</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_infer_type</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">steps</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">steps</span><span class="p">)]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_add_steps</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">diagram</span><span class="p">,</span> <span class="n">types</span><span class="o">=</span><span class="n">types</span><span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_split_steps</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The steps of a linear flow: split at arrows, line breaks and sentence ends."""</span>
         <span class="n">parts</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s*-&gt;\s*|\s*→\s*|\n|\.(?:\s|$)"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span> <span class="k">if</span> <span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
 
-        <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">:</span>
-            <span class="n">part</span> <span class="o">=</span> <span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-            <span class="k">if</span> <span class="n">part</span><span class="p">:</span>
-                <span class="n">steps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_add_steps_before</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">before</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">diagram</span><span class="p">:</span> <span class="n">DiagramIR</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Node</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Add the steps that lead to a decision; a lone "Start" is left out."""</span>
+        <span class="k">if</span> <span class="n">before</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"begin"</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_steps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_split_steps</span><span class="p">(</span><span class="n">before</span><span class="p">),</span> <span class="n">diagram</span><span class="p">)</span>
 
-        <span class="c1"># Create nodes and edges</span>
-        <span class="n">prev_node</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
-            <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_node</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_infer_type</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">steps</span><span class="p">)))</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_add_steps</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">steps</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+        <span class="n">diagram</span><span class="p">:</span> <span class="n">DiagramIR</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">previous</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Node</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">types</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="n">NodeType</span><span class="p">]]</span> <span class="o">=</span> <span class="p">(),</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Node</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Add steps that follow each other (and ``previous``). Returns the last one."""</span>
+        <span class="n">types</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">types</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_step</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="n">diagram</span><span class="p">,</span> <span class="nb">next</span><span class="p">(</span><span class="n">types</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">previous</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_link</span><span class="p">(</span><span class="n">previous</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">diagram</span><span class="p">)</span>
+            <span class="n">previous</span> <span class="o">=</span> <span class="n">node</span>
+        <span class="k">return</span> <span class="n">previous</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_add_step</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">diagram</span><span class="p">:</span> <span class="n">DiagramIR</span><span class="p">,</span> <span class="n">node_type</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NodeType</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Node</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The node of a step, added to the diagram the first time the step is met."""</span>
+        <span class="n">is_new</span> <span class="o">=</span> <span class="n">label</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes_created</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_node</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">node_type</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">is_new</span><span class="p">:</span>
             <span class="n">diagram</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">node</span>
 
-            <span class="k">if</span> <span class="n">prev_node</span><span class="p">:</span>
-                <span class="n">diagram</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">Edge</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">prev_node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
-
-            <span class="n">prev_node</span> <span class="o">=</span> <span class="n">node</span>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_link</span><span class="p">(</span>
+        <span class="n">source</span><span class="p">:</span> <span class="n">Node</span><span class="p">,</span>
+        <span class="n">target</span><span class="p">:</span> <span class="n">Node</span><span class="p">,</span>
+        <span class="n">diagram</span><span class="p">:</span> <span class="n">DiagramIR</span><span class="p">,</span>
+        <span class="n">label</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">edge_type</span><span class="p">:</span> <span class="n">EdgeType</span> <span class="o">=</span> <span class="n">EdgeType</span><span class="o">.</span><span class="n">DIRECT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add an edge, unless the diagram has it (steps may be repeated)."""</span>
+        <span class="n">edge</span> <span class="o">=</span> <span class="n">Edge</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">target</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">edge_type</span><span class="o">=</span><span class="n">edge_type</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">edge</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">diagram</span><span class="o">.</span><span class="n">edges</span><span class="p">:</span>
+            <span class="n">diagram</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">edge</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_create_node</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">node_type</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NodeType</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Node</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create a node with unique ID."""</span>
@@ -569,38 +528,20 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_infer_type</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">total</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NodeType</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Infer node type from text content."""</span>
-        <span class="n">text_lower</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-
         <span class="c1"># Check for explicit keywords (order matters)</span>
-        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
-            <span class="n">word</span> <span class="ow">in</span> <span class="n">text_lower</span>
-            <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"begin"</span><span class="p">,</span> <span class="s2">"initialize"</span><span class="p">,</span> <span class="s2">"open"</span><span class="p">,</span> <span class="s2">"launch"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">mentions</span><span class="p">(</span>
+            <span class="n">text</span><span class="p">,</span> <span class="p">[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"startup"</span><span class="p">,</span> <span class="s2">"begin"</span><span class="p">,</span> <span class="s2">"initialize"</span><span class="p">,</span> <span class="s2">"open"</span><span class="p">,</span> <span class="s2">"launch"</span><span class="p">]</span>
         <span class="p">):</span>
             <span class="k">return</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">START</span>
-        <span class="k">elif</span> <span class="nb">any</span><span class="p">(</span>
-            <span class="n">word</span> <span class="ow">in</span> <span class="n">text_lower</span>
-            <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"end"</span><span class="p">,</span> <span class="s2">"finish"</span><span class="p">,</span> <span class="s2">"complete"</span><span class="p">,</span> <span class="s2">"close"</span><span class="p">,</span> <span class="s2">"done"</span><span class="p">]</span>
-        <span class="p">):</span>
+        <span class="k">elif</span> <span class="n">mentions</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="p">[</span><span class="s2">"end"</span><span class="p">,</span> <span class="s2">"finish"</span><span class="p">,</span> <span class="s2">"complete"</span><span class="p">,</span> <span class="s2">"close"</span><span class="p">,</span> <span class="s2">"done"</span><span class="p">]):</span>
             <span class="k">return</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">END</span>
-        <span class="k">elif</span> <span class="nb">any</span><span class="p">(</span>
-            <span class="n">word</span> <span class="ow">in</span> <span class="n">text_lower</span>
-            <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">[</span>
-                <span class="s2">"if"</span><span class="p">,</span>
-                <span class="s2">"decide"</span><span class="p">,</span>
-                <span class="s2">"check"</span><span class="p">,</span>
-                <span class="s2">"verify"</span><span class="p">,</span>
-                <span class="s2">"validate"</span><span class="p">,</span>
-                <span class="s2">"whether"</span><span class="p">,</span>
-                <span class="s2">"when"</span><span class="p">,</span>
-                <span class="s2">"?"</span><span class="p">,</span>
-            <span class="p">]</span>
+        <span class="k">elif</span> <span class="s2">"?"</span> <span class="ow">in</span> <span class="n">text</span> <span class="ow">or</span> <span class="n">mentions</span><span class="p">(</span>
+            <span class="n">text</span><span class="p">,</span> <span class="p">[</span><span class="s2">"if"</span><span class="p">,</span> <span class="s2">"decide"</span><span class="p">,</span> <span class="s2">"check"</span><span class="p">,</span> <span class="s2">"verify"</span><span class="p">,</span> <span class="s2">"validate"</span><span class="p">,</span> <span class="s2">"whether"</span><span class="p">,</span> <span class="s2">"when"</span><span class="p">]</span>
         <span class="p">):</span>
             <span class="k">return</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">DECISION</span>
-        <span class="k">elif</span> <span class="nb">any</span><span class="p">(</span>
-            <span class="n">word</span> <span class="ow">in</span> <span class="n">text_lower</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"database"</span><span class="p">,</span> <span class="s2">"store"</span><span class="p">,</span> <span class="s2">"save"</span><span class="p">,</span> <span class="s2">"persist"</span><span class="p">]</span>
-        <span class="p">):</span>
+        <span class="k">elif</span> <span class="n">mentions</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="p">[</span><span class="s2">"database"</span><span class="p">,</span> <span class="s2">"datastore"</span><span class="p">,</span> <span class="s2">"store"</span><span class="p">,</span> <span class="s2">"save"</span><span class="p">,</span> <span class="s2">"persist"</span><span class="p">]):</span>
             <span class="k">return</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">DATA</span>
-        <span class="k">elif</span> <span class="nb">any</span><span class="p">(</span><span class="n">word</span> <span class="ow">in</span> <span class="n">text_lower</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"subprocess"</span><span class="p">,</span> <span class="s2">"subroutine"</span><span class="p">,</span> <span class="s2">"call"</span><span class="p">]):</span>
+        <span class="k">elif</span> <span class="n">mentions</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="p">[</span><span class="s2">"subprocess"</span><span class="p">,</span> <span class="s2">"subroutine"</span><span class="p">,</span> <span class="s2">"call"</span><span class="p">]):</span>
             <span class="k">return</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">SUBPROCESS</span>
 
         <span class="c1"># Use position as hint</span>
@@ -639,7 +580,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=a4d587c1"></script>
+</div><script src="../../../_static/documentation_options.js?v=84641d2a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
