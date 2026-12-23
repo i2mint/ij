@@ -110,14 +110,14 @@ def test_mermaid_text_that_would_not_be_valid_as_it_stands():
 
 def test_mermaid_ids_are_words_and_stay_distinct():
     diagram = DiagramIR()
-    ids = ["get_/users", "get_users", "end", "Style", "a b", "a.b", "n1", "é"]
+    ids = ["get_/users", "end", "End", "Style", "_self", "a b", "a.b", "n1", "é"]
     for node_id in ids:
         diagram.add_node(Node(node_id, node_id))
         diagram.add_edge(Edge("n1", node_id))
     again = MermaidParser(strict=True).parse(MermaidRenderer().render(diagram))
     written = [n.id for n in again.nodes]
     assert written == [
-        "get__users", "get_users", "end_", "Style_", "a_b", "a_b_2", "n1", "é"
+        "get__users", "end_", "End", "Style", "_self_", "a_b", "a_b_2", "n1", "é"
     ]  # fmt: skip
     assert [n.label for n in again.nodes] == ids
     assert [(e.source, e.target) for e in again.edges] == [("n1", w) for w in written]
@@ -294,6 +294,66 @@ def test_d2_what_is_not_a_node_makes_none(block):
     assert _d2(f'a: "A"\nb: "B"\n{block}\na -> b') == (AB, [("a", "b", None)])
 
 
+@pytest.mark.parametrize(
+    "text_block",
+    [
+        "|js if (x) { |",
+        "|c++\n  if (x) {\n|",
+        "|md # Title\n  a: b\n|",
+        "|md\n  a: b\n  the end | {\n  near: x\n}",
+        "||\n  a | b {\n||",
+    ],
+)
+def test_d2_the_text_of_a_text_block_is_not_read(text_block):
+    nodes, edges = _d2(f'c: {text_block}\na: "A"\nb: "B"\na -> b')
+    nodes.pop("c", None)
+    assert (nodes, edges) == (AB, [("a", "b", None)])
+
+
+@pytest.mark.parametrize("shape", ["sql_table", "class"])
+@pytest.mark.parametrize("header", ['t: "T" {', "t: T {", "t: {", "t {"])
+@pytest.mark.parametrize(
+    "block",
+    ["\n  id: int\n  shape: %s\n}", "shape: %s\n  id: int\n}", "\n  id: int\n  shape: %s}"],
+)
+def test_d2_fields_are_not_nodes_wherever_the_shape_is(shape, header, block):
+    text = "net: Net {\n" + header + block % shape + '\na: "A"\nb: "B"\na -> b\n}'
+    nodes, edges = _d2(text)
+    nodes.pop("t", None)
+    assert nodes == {"net": ("Net", "process"), **AB}
+    assert edges == [("a", "b", None)]
+
+
+def test_d2_the_shape_of_a_child_is_not_that_of_its_container():
+    text = 'net: Net {\n  t: T {shape: class}\n  a: "A"\n  a -> t\n}'
+    assert list(_d2(text)[0]) == ["net", "t", "a"]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "p: Bob's {tooltip: it's good}",
+        "p: P # it's {",
+        "p: '{'",
+        'p: "{" {tooltip: "}"}',
+        "p -> a: it's # {",
+        "style: {\n  x: y {\n  z: t\n  }\n  }",
+        "direction: left",
+    ],
+)
+def test_d2_braces_in_text_do_not_open_or_close_blocks(line):
+    text = f'net: Net {{\n  {line}\n  shape: diamond\n}}\n"_": U'
+    nodes, _ = _d2(text)
+    assert nodes["net"] == ("Net", "decision") and nodes["_"] == ("U", "process")
+    assert set(nodes) <= {"net", "p", "a", "_"}
+    assert "direction" not in D2Parser().parse(text).metadata
+
+
+def test_d2_the_parent_is_not_a_node():
+    assert _d2('a: "A" {\n  _: x\n}\nb: "B"')[0] == AB
+    assert '"_": ' in D2Renderer().render(DiagramIR(nodes=[Node("_", "U")]))
+
+
 def test_d2_the_block_of_an_edge_holds_no_nodes():
     text = 'a: A\nb: B\na -> b: go {\n  source-arrowhead: 1\n  x: y {\n    z: t\n  }\n}'
     assert _d2(text + "\nb -> a") == (AB, [("a", "b", "go"), ("b", "a", None)])
@@ -319,8 +379,9 @@ def test_d2_a_variable_in_a_label_is_kept():
     )
 
 
-def test_d2_boards_and_named_containers_are_read():
-    text = 'layers: {\n  one: {\n    a: "A"\n    b: "B"\n    a -> b\n  }\n}'
+@pytest.mark.parametrize("header", ["layers: {\n  one: {", "layers.one: {\n x {"])
+def test_d2_boards_and_named_containers_are_read(header):
+    text = header + '\n    a: "A"\n    b: "B"\n    a -> b\n  }\n}'
     assert _d2(text) == (AB, [("a", "b", None)])
 
 

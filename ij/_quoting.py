@@ -43,11 +43,11 @@ def mermaid_label(token: str) -> str:
     return "" if text == " " else text
 
 
-# Words that Mermaid doesn't take for an id
+# Words that Mermaid doesn't take for an id (``End`` and ``Style`` are fine)
 _MERMAID_KEYWORDS = frozenset(
     """
-    call class classdef click default end flowchart graph href interpolate linkstyle
-    style subgraph
+    _blank _parent _self _top call class classDef click end flowchart graph href
+    interpolate linkStyle style subgraph
     """.split()
 )
 
@@ -59,7 +59,7 @@ def mermaid_ids(ids: Iterable[str]) -> dict[str, str]:
     {'n1': 'n1', 'a b': 'a_b_2', 'a_b': 'a_b', 'end': 'end_'}
     """
     ids = list(ids)
-    is_plain = lambda x: re.fullmatch(r"\w+", x) and x.lower() not in _MERMAID_KEYWORDS
+    is_plain = lambda x: re.fullmatch(r"\w+", x) and x not in _MERMAID_KEYWORDS
     written = {x: x for x in ids if is_plain(x)}
     taken = set(written)
     for x in ids:

@@ -42,10 +42,13 @@ _EDGE_PATTERN = re.compile(
 
 _SHAPE_PATTERN = re.compile(r"\bshape:\s*[\"']?([\w-]+)")
 
-# The start of a text block (``n1: |md``), which goes on until the same bars
+# A text block (``n1: |md``), which goes on until the same bars, on this line or a later one
 _TEXT_BLOCK_PATTERN = re.compile(
-    rf"(?P<key>(?:{_STRING}|[^\"'|:])*):\s*(?P<bars>\|+[^\w\s|]?)\w*"
+    rf"(?P<key>(?:{_STRING}|[^\"'|:])*):\s*(?P<bars>\|+[^\w\s|]?)(?P<text>.*)"
 )
+
+# A string starts where a value or an id does: the apostrophe of ``Bob's`` is a letter
+_STRING_TOKEN = re.compile(rf"(^|[:;.{{>-])\s*(?:{_STRING})")
 
 # What a line opens a block for, when it is not a node with a label
 _BLOCK_KEY_PATTERN = re.compile(rf"(?P<id>{_ID})\s*(?::\s*)?\{{")
@@ -67,7 +70,7 @@ def _depth_change(line: str) -> int:
     >>> _depth_change('a: "{" {'), _depth_change("} # {"), _depth_change("a: {shape: oval}")
     (1, -1, 0)
     """
-    line = re.sub(r"(?:^|\s)#.*", "", re.sub(_STRING, "", line))
+    line = re.sub(r"(?:^|\s)#.*", "", _STRING_TOKEN.sub(r"\1", line))
     return line.count("{") - line.count("}")
 
 
@@ -166,11 +169,12 @@ class D2Parser:
             text_block = _TEXT_BLOCK_PATTERN.fullmatch(line)
             if text_block:  # its lines are prose
                 bars = text_block["bars"][::-1]
-                ends = (n for n in range(i, len(lines)) if bars in lines[n])
-                end = next(ends, None)
+                rest = [text_block["text"], *lines[i:]]
+                end = next((n for n, text in enumerate(rest) if bars in text), None)
+                change = 0
                 if end is not None:
-                    i = end + 1
-                    change = _depth_change(lines[end].split(bars, 1)[1])
+                    i += end
+                    change = _depth_change(rest[end].split(bars, 1)[1])
                 opened = _SKIPPED
                 line = text_block["key"]  # an edge, or nothing more to read
 
@@ -191,10 +195,11 @@ class D2Parser:
             if shape_match:
                 if owner in self.nodes:
                     self.nodes[owner].node_type = self._node_type(shape_match)
-                if blocks and shape_match.group(1) in _SHAPES_WITH_FIELDS:
-                    blocks[-1] = _SKIPPED
                 blocks += [_SKIPPED] * change
                 continue
+
+            if change > 0 and self._lists_fields(line, lines[i:]):
+                opened = _SKIPPED
 
             # Check for node definition
             node_match = _NODE_PATTERN.match(line)
@@ -216,7 +221,7 @@ class D2Parser:
                     self.nodes[node_id] = Node(
                         id=node_id, label=label, node_type=self._node_type(shape_match)
                     )
-                blocks += [node_id] * change
+                blocks += [_SKIPPED if opened == _SKIPPED else node_id] * change
                 continue
 
             # Check for edge
@@ -247,7 +252,8 @@ class D2Parser:
             elif change > 0 and opened != _SKIPPED:
                 key_match = _BLOCK_KEY_PATTERN.match(line)
                 key = key_match["id"] if key_match else "style"
-                is_property = _sets_a_property(key) and key.strip() not in _BOARDS
+                is_board = key.split(".")[0].strip() in _BOARDS
+                is_property = _sets_a_property(key) and not is_board
                 opened = _SKIPPED if is_property else _CONTAINER
 
             blocks += [opened] * change
@@ -290,6 +296,19 @@ class D2Parser:
             edge_type,
             bool(re.match(_ARROW, match["rest"])),
         )
+
+    @staticmethod
+    def _lists_fields(line: str, lines_after: List[str]) -> bool:
+        """Whether the block that ``line`` opens is that of a table or of a class."""
+        depth = 1
+        for text in [line.rsplit("{", 1)[-1], *lines_after]:
+            shape = _SHAPE_PATTERN.match(text.strip()) if depth == 1 else None
+            if shape and shape.group(1) in _SHAPES_WITH_FIELDS:
+                return True
+            depth += _depth_change(text.strip())
+            if depth <= 0:
+                break
+        return False
 
     def _node_type(self, shape_match: Optional[re.Match]) -> NodeType:
         """The type of a node, given the match of its shape (if it says one)."""
