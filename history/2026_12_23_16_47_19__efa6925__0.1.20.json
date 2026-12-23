@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 1.2634172439575195,
+  "commit_message": "The else of a loop is read, and `while True` is left only by break or return\n\nAlso: words after an acronym count (HTTPCheck), and a condition that was a\nstep before becomes the decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "efa6925a29d220948dc84be556010c56efa18210",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 436,
+      "comment_lines_ratio": 0.05397375588016836,
+      "docs_lines": 1553,
+      "empty_lines": 1605,
+      "empty_lines_ratio": 0.19868779400841793,
+      "files_analyzed": 43,
+      "function_lines": 6582,
+      "function_lines_ratio": 0.8148056449616241,
+      "mean_lines_per_function": 25.7109375,
+      "num_classes": 54,
+      "num_functions": 256,
+      "pypi_version": "0.1.20",
+      "total_lines": 8078
+    },
+    "wily": {
+      "cyclomatic_avg": 3.818803418803419,
+      "files_analyzed": 70,
+      "maintainability_index": 64.83088842489462,
+      "total_loc": 13277
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-23T16:38:39Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/ij/actions/runs/51383910592",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-23T16:47:18.357766Z",
+  "workflow_status": {}
+}

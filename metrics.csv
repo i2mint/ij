@@ -1,28 +1,25 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T16:38:56.852141Z
-commit_sha,8852430050bead198d136fe862aca289f4248f80
-commit_message,"D2 blocks are read by what they belong to; Mermaid ids are always words
+timestamp,2026-12-23T16:47:18.357766Z
+commit_sha,efa6925a29d220948dc84be556010c56efa18210
+commit_message,"The else of a loop is read, and `while True` is left only by break or return
 
-- The children of a labelled container are read; variables, classes, table
-  and class fields, arrowheads and edge styles make no nodes; a text block
-  ends at its first closing bars.
-- An id that Mermaid refuses (""a b"", ""end"") is written as a word of its own.
-- An empty label and one that starts with a backtick are valid Mermaid.
+Also: words after an acronym count (HTTPCheck), and a condition that was a
+step before becomes the decision.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
-metrics.umpyre_stats.num_functions,264
-metrics.umpyre_stats.num_classes,52
-metrics.umpyre_stats.total_lines,8336
-metrics.umpyre_stats.empty_lines,1676
-metrics.umpyre_stats.comment_lines,467
-metrics.umpyre_stats.docs_lines,1591
-metrics.umpyre_stats.function_lines,6768
-metrics.umpyre_stats.empty_lines_ratio,0.2010556621880998
-metrics.umpyre_stats.comment_lines_ratio,0.05602207293666027
-metrics.umpyre_stats.function_lines_ratio,0.8119001919385797
-metrics.umpyre_stats.mean_lines_per_function,25.636363636363637
+metrics.umpyre_stats.num_functions,256
+metrics.umpyre_stats.num_classes,54
+metrics.umpyre_stats.total_lines,8078
+metrics.umpyre_stats.empty_lines,1605
+metrics.umpyre_stats.comment_lines,436
+metrics.umpyre_stats.docs_lines,1553
+metrics.umpyre_stats.function_lines,6582
+metrics.umpyre_stats.empty_lines_ratio,0.19868779400841793
+metrics.umpyre_stats.comment_lines_ratio,0.05397375588016836
+metrics.umpyre_stats.function_lines_ratio,0.8148056449616241
+metrics.umpyre_stats.mean_lines_per_function,25.7109375
 metrics.umpyre_stats.files_analyzed,43
 metrics.umpyre_stats.pypi_version,0.1.20
 metrics.workflow_status.last_run_status,success
@@ -30,13 +27,13 @@ metrics.workflow_status.last_success_timestamp,2026-12-23T16:38:39Z
 metrics.workflow_status.recent_failure_count,0
 metrics.workflow_status.run_url,https://github.com/i2mint/ij/actions/runs/51383910592
 metrics.workflow_status.total_runs_analyzed,10
-metrics.wily.cyclomatic_avg,3.9033333333333333
-metrics.wily.maintainability_index,64.16566743091659
-metrics.wily.total_loc,13625
+metrics.wily.cyclomatic_avg,3.818803418803419
+metrics.wily.maintainability_index,64.83088842489462
+metrics.wily.total_loc,13277
 metrics.wily.files_analyzed,70
 metrics.coverage.line_coverage,0.0
 metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.3549835681915283
+collection_duration_seconds,1.2634172439575195
