@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.5193424224853516,
-  "commit_message": "Merge 03e1175440d23c73d89289d2d94e3392bcb11a53 into 55443339dba8dafb0c0212b0d8ec2992b768a372",
-  "commit_sha": "9a0465c55d8b61ce275efa8d4e9f075791df00a3",
+  "collection_duration_seconds": 1.5510854721069336,
+  "commit_message": "Merge 85063f3154dee09067d52a49f67d38bdfb18a46b into 55443339dba8dafb0c0212b0d8ec2992b768a372",
+  "commit_sha": "52abcdb75f1ef80ff1d138c95a21be150afe1545",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,25 +11,25 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 468,
-      "comment_lines_ratio": 0.05596747189667543,
-      "docs_lines": 1592,
-      "empty_lines": 1679,
-      "empty_lines_ratio": 0.20078928486008132,
+      "comment_lines": 437,
+      "comment_lines_ratio": 0.05400395452298566,
+      "docs_lines": 1553,
+      "empty_lines": 1607,
+      "empty_lines_ratio": 0.1985912011863569,
       "files_analyzed": 43,
-      "function_lines": 6789,
-      "function_lines_ratio": 0.8118871083472854,
-      "mean_lines_per_function": 25.618867924528303,
-      "num_classes": 52,
-      "num_functions": 265,
+      "function_lines": 6588,
+      "function_lines_ratio": 0.8141374196737519,
+      "mean_lines_per_function": 25.734375,
+      "num_classes": 54,
+      "num_functions": 256,
       "pypi_version": "0.1.20",
-      "total_lines": 8362
+      "total_lines": 8092
     },
     "wily": {
-      "cyclomatic_avg": 3.901315789473684,
+      "cyclomatic_avg": 3.8225255972696246,
       "files_analyzed": 70,
-      "maintainability_index": 64.03683824764518,
-      "total_loc": 13725
+      "maintainability_index": 64.79809153882468,
+      "total_loc": 13305
     },
     "workflow_status": {
       "last_run_status": "success",
@@ -41,6 +41,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T16:57:37.722539Z",
+  "timestamp": "2026-12-23T16:57:41.888830Z",
   "workflow_status": {}
 }
