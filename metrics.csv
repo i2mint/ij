@@ -1,34 +1,41 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T16:47:29.536929Z
-commit_sha,e1a64fa337281e27c53c5b0f80c9209c2ba3daa3
-commit_message,Merge efa6925a29d220948dc84be556010c56efa18210 into 55443339dba8dafb0c0212b0d8ec2992b768a372
+timestamp,2026-12-23T16:48:23.981100Z
+commit_sha,d2b79e6a8a72f27a946203c72715731158aa9fed
+commit_message,"D2 text blocks end where their bars do; only ids Mermaid refuses are changed
+
+- A text block may be on one line or hold braces, and the fields of a table
+  are recognised wherever its shape is.
+- `End` and `Style` stay as they are: Mermaid's reserved words are
+  case-sensitive.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
-metrics.umpyre_stats.num_functions,256
-metrics.umpyre_stats.num_classes,54
-metrics.umpyre_stats.total_lines,8078
-metrics.umpyre_stats.empty_lines,1605
-metrics.umpyre_stats.comment_lines,436
-metrics.umpyre_stats.docs_lines,1553
-metrics.umpyre_stats.function_lines,6582
-metrics.umpyre_stats.empty_lines_ratio,0.19868779400841793
-metrics.umpyre_stats.comment_lines_ratio,0.05397375588016836
-metrics.umpyre_stats.function_lines_ratio,0.8148056449616241
-metrics.umpyre_stats.mean_lines_per_function,25.7109375
+metrics.umpyre_stats.num_functions,265
+metrics.umpyre_stats.num_classes,52
+metrics.umpyre_stats.total_lines,8355
+metrics.umpyre_stats.empty_lines,1679
+metrics.umpyre_stats.comment_lines,468
+metrics.umpyre_stats.docs_lines,1592
+metrics.umpyre_stats.function_lines,6782
+metrics.umpyre_stats.empty_lines_ratio,0.2009575104727708
+metrics.umpyre_stats.comment_lines_ratio,0.05601436265709156
+metrics.umpyre_stats.function_lines_ratio,0.8117295032914422
+metrics.umpyre_stats.mean_lines_per_function,25.59245283018868
 metrics.umpyre_stats.files_analyzed,43
 metrics.umpyre_stats.pypi_version,0.1.20
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-23T16:38:39Z
+metrics.workflow_status.last_success_timestamp,2026-12-23T16:47:38Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/i2mint/ij/actions/runs/51383910592
+metrics.workflow_status.run_url,https://github.com/i2mint/ij/actions/runs/51385785863
 metrics.workflow_status.total_runs_analyzed,10
-metrics.wily.cyclomatic_avg,3.818803418803419
-metrics.wily.maintainability_index,64.83088842489462
-metrics.wily.total_loc,13277
+metrics.wily.cyclomatic_avg,3.897689768976898
+metrics.wily.maintainability_index,64.06891423638253
+metrics.wily.total_loc,13705
 metrics.wily.files_analyzed,70
 metrics.coverage.line_coverage,0.0
 metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.6000912189483643
+collection_duration_seconds,1.6451144218444824
