@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 1.2634172439575195,
+  "collection_duration_seconds": 1.7675793170928955,
   "commit_message": "The else of a loop is read, and `while True` is left only by break or return\n\nAlso: words after an acronym count (HTTPCheck), and a condition that was a\nstep before becomes the decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
   "commit_sha": "efa6925a29d220948dc84be556010c56efa18210",
   "metrics": {
@@ -41,6 +41,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T16:47:18.357766Z",
+  "timestamp": "2026-12-23T16:47:23.920447Z",
   "workflow_status": {}
 }
