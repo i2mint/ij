@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 1.6300339698791504,
+  "commit_message": "Steps get their type from whole words; branches join and returns end the flow\n\n- \"Send\" is no longer an end node, \"Notify\" a decision or \"Restart\" a start.\n- PythonCodeAnalyzer: both branches of an `if` lead to what follows, the first\n  edge of each is labelled, return and raise lead to the end node, break and\n  continue out of and back to their loop.\n- EnhancedTextConverter: a repeated step is one node, a text without the form\n  of a pattern is read as plain steps, and the steps before a decision and\n  after a parallel block are chained.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "5fcacbe18d915cda3612c2b376cd2380cfbe5a4d",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 436,
+      "comment_lines_ratio": 0.05402056746375914,
+      "docs_lines": 1553,
+      "empty_lines": 1605,
+      "empty_lines_ratio": 0.19886011646636104,
+      "files_analyzed": 43,
+      "function_lines": 6575,
+      "function_lines_ratio": 0.8146450253995787,
+      "mean_lines_per_function": 25.68359375,
+      "num_classes": 54,
+      "num_functions": 256,
+      "pypi_version": "0.1.20",
+      "total_lines": 8071
+    },
+    "wily": {
+      "cyclomatic_avg": 3.8127147766323026,
+      "files_analyzed": 70,
+      "maintainability_index": 64.89572448725954,
+      "total_loc": 13241
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-23T16:28:28Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/ij/actions/runs/51381690176",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-23T16:28:44.643071Z",
+  "workflow_status": {}
+}

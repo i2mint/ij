@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 1.1343433856964111,
+  "collection_duration_seconds": 1.6300339698791504,
   "commit_message": "Steps get their type from whole words; branches join and returns end the flow\n\n- \"Send\" is no longer an end node, \"Notify\" a decision or \"Restart\" a start.\n- PythonCodeAnalyzer: both branches of an `if` lead to what follows, the first\n  edge of each is labelled, return and raise lead to the end node, break and\n  continue out of and back to their loop.\n- EnhancedTextConverter: a repeated step is one node, a text without the form\n  of a pattern is read as plain steps, and the steps before a decision and\n  after a parallel block are chained.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
   "commit_sha": "5fcacbe18d915cda3612c2b376cd2380cfbe5a4d",
   "metrics": {
@@ -33,14 +33,14 @@
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-23T16:25:59Z",
+      "last_success_timestamp": "2026-12-23T16:28:28Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/i2mint/ij/actions/runs/51381202178",
+      "run_url": "https://github.com/i2mint/ij/actions/runs/51381690176",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T16:28:32.479195Z",
+  "timestamp": "2026-12-23T16:28:44.643071Z",
   "workflow_status": {}
 }
