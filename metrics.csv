@@ -1,6 +1,6 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T17:02:02.954949Z
+timestamp,2026-12-23T17:02:04.501221Z
 commit_sha,486239d34ee2d55d9dd1df822c1e21326d0abb95
 commit_message,"What follows a `while True` that a try, with or match may leave is kept
 
@@ -33,4 +33,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.5210986137390137
+collection_duration_seconds,1.6579840183258057
