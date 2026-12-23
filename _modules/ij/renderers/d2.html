@@ -308,6 +308,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..core</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiagramIR</span><span class="p">,</span> <span class="n">EdgeType</span><span class="p">,</span> <span class="n">NodeType</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._quoting</span><span class="w"> </span><span class="kn">import</span> <span class="n">d2_id</span><span class="p">,</span> <span class="n">quoted</span>
 
 
 <div class="viewcode-block" id="D2Renderer">
@@ -356,7 +357,8 @@
 
         <span class="c1"># Add title as a comment and direction</span>
         <span class="k">if</span> <span class="s2">"title"</span> <span class="ow">in</span> <span class="n">diagram</span><span class="o">.</span><span class="n">metadata</span><span class="p">:</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"# </span><span class="si">{</span><span class="n">diagram</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s1">'title'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">title</span> <span class="o">=</span> <span class="n">diagram</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"# </span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
 
         <span class="c1"># Set direction based on metadata</span>
@@ -394,23 +396,24 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_render_node</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Render a single node to D2 syntax."""</span>
-        <span class="c1"># Sanitize label for D2</span>
-        <span class="n">label</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">label</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'"'</span><span class="p">,</span> <span class="s1">'</span><span class="se">\\</span><span class="s1">"'</span><span class="p">)</span>
-
         <span class="c1"># Get shape</span>
         <span class="n">shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">NODE_SHAPES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">node_type</span><span class="p">,</span> <span class="s2">"rectangle"</span><span class="p">)</span>
 
         <span class="c1"># Style start/end nodes differently</span>
         <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">node_type</span> <span class="ow">in</span> <span class="p">[</span><span class="n">NodeType</span><span class="o">.</span><span class="n">START</span><span class="p">,</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">END</span><span class="p">]:</span>
-            <span class="n">style</span> <span class="o">=</span> <span class="s2">" {style.fill: '#90EE90'; style.stroke: '#228B22'}"</span>
+            <span class="n">fill</span><span class="p">,</span> <span class="n">stroke</span> <span class="o">=</span> <span class="s2">"#90EE90"</span><span class="p">,</span> <span class="s2">"#228B22"</span>
         <span class="k">elif</span> <span class="n">node</span><span class="o">.</span><span class="n">node_type</span> <span class="o">==</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">DECISION</span><span class="p">:</span>
-            <span class="n">style</span> <span class="o">=</span> <span class="s2">" {style.fill: '#FFE4B5'; style.stroke: '#FF8C00'}"</span>
+            <span class="n">fill</span><span class="p">,</span> <span class="n">stroke</span> <span class="o">=</span> <span class="s2">"#FFE4B5"</span><span class="p">,</span> <span class="s2">"#FF8C00"</span>
         <span class="k">elif</span> <span class="n">node</span><span class="o">.</span><span class="n">node_type</span> <span class="o">==</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">DATA</span><span class="p">:</span>
-            <span class="n">style</span> <span class="o">=</span> <span class="s2">" {style.fill: '#B0E0E6'; style.stroke: '#4682B4'}"</span>
+            <span class="n">fill</span><span class="p">,</span> <span class="n">stroke</span> <span class="o">=</span> <span class="s2">"#B0E0E6"</span><span class="p">,</span> <span class="s2">"#4682B4"</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">style</span> <span class="o">=</span> <span class="s2">""</span>
+            <span class="n">fill</span> <span class="o">=</span> <span class="n">stroke</span> <span class="o">=</span> <span class="kc">None</span>
 
-        <span class="k">return</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s1">: "</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s1">" </span><span class="se">{{\n</span><span class="s1">  shape: </span><span class="si">{</span><span class="n">shape</span><span class="si">}{</span><span class="n">style</span><span class="si">}</span><span class="se">\n}}</span><span class="s1">'</span>
+        <span class="n">properties</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"shape: </span><span class="si">{</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">fill</span><span class="p">:</span>
+            <span class="n">properties</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"style.fill: '</span><span class="si">{</span><span class="n">fill</span><span class="si">}</span><span class="s2">'"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"style.stroke: '</span><span class="si">{</span><span class="n">stroke</span><span class="si">}</span><span class="s2">'"</span><span class="p">]</span>
+        <span class="n">body</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">line</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">properties</span><span class="p">)</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">d2_id</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">quoted</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">label</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="se">{{\n</span><span class="si">{</span><span class="n">body</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_render_edge</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">edge</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Render a single edge to D2 syntax."""</span>
@@ -419,21 +422,14 @@
             <span class="n">arrow</span> <span class="o">=</span> <span class="s2">"&lt;-&gt;"</span>
         <span class="k">elif</span> <span class="n">edge</span><span class="o">.</span><span class="n">edge_type</span> <span class="o">==</span> <span class="n">EdgeType</span><span class="o">.</span><span class="n">UNDIRECTED</span><span class="p">:</span>
             <span class="n">arrow</span> <span class="o">=</span> <span class="s2">"--"</span>
-        <span class="k">elif</span> <span class="n">edge</span><span class="o">.</span><span class="n">edge_type</span> <span class="o">==</span> <span class="n">EdgeType</span><span class="o">.</span><span class="n">CONDITIONAL</span><span class="p">:</span>
-            <span class="n">arrow</span> <span class="o">=</span> <span class="s2">"-&gt;  {style.stroke-dash: 3}"</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">arrow</span> <span class="o">=</span> <span class="s2">"-&gt;"</span>
 
-        <span class="k">if</span> <span class="n">edge</span><span class="o">.</span><span class="n">label</span><span class="p">:</span>
-            <span class="c1"># Edge with label</span>
-            <span class="n">label</span> <span class="o">=</span> <span class="n">edge</span><span class="o">.</span><span class="n">label</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'"'</span><span class="p">,</span> <span class="s1">'</span><span class="se">\\</span><span class="s1">"'</span><span class="p">)</span>
-            <span class="k">return</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">edge</span><span class="o">.</span><span class="n">source</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="n">arrow</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="n">edge</span><span class="o">.</span><span class="n">target</span><span class="si">}</span><span class="s1">: "</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s1">"'</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># Simple edge</span>
-            <span class="k">if</span> <span class="n">edge</span><span class="o">.</span><span class="n">edge_type</span> <span class="o">==</span> <span class="n">EdgeType</span><span class="o">.</span><span class="n">CONDITIONAL</span><span class="p">:</span>
-                <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">edge</span><span class="o">.</span><span class="n">source</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">edge</span><span class="o">.</span><span class="n">target</span><span class="si">}</span><span class="s2"> </span><span class="se">{{</span><span class="s2">style.stroke-dash: 3</span><span class="se">}}</span><span class="s2">"</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">edge</span><span class="o">.</span><span class="n">source</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">arrow</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">edge</span><span class="o">.</span><span class="n">target</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">source</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="n">d2_id</span><span class="p">(</span><span class="n">edge</span><span class="o">.</span><span class="n">source</span><span class="p">),</span> <span class="n">d2_id</span><span class="p">(</span><span class="n">edge</span><span class="o">.</span><span class="n">target</span><span class="p">)</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">": </span><span class="si">{</span><span class="n">quoted</span><span class="p">(</span><span class="n">edge</span><span class="o">.</span><span class="n">label</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">edge</span><span class="o">.</span><span class="n">label</span> <span class="k">else</span> <span class="s2">""</span>
+        <span class="n">is_dashed</span> <span class="o">=</span> <span class="n">edge</span><span class="o">.</span><span class="n">edge_type</span> <span class="o">==</span> <span class="n">EdgeType</span><span class="o">.</span><span class="n">CONDITIONAL</span>
+        <span class="n">style</span> <span class="o">=</span> <span class="s2">" {style.stroke-dash: 3}"</span> <span class="k">if</span> <span class="n">is_dashed</span> <span class="k">else</span> <span class="s2">""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">arrow</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">target</span><span class="si">}{</span><span class="n">label</span><span class="si">}{</span><span class="n">style</span><span class="si">}</span><span class="s2">"</span>
 
 <div class="viewcode-block" id="D2Renderer.render_to_file">
 <a class="viewcode-back" href="../../../_autosummary/ij.renderers.d2.html#ij.D2Renderer.render_to_file">[docs]</a>
@@ -477,7 +473,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=0d95f3a7"></script>
+</div><script src="../../../_static/documentation_options.js?v=a4d587c1"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

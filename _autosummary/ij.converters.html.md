@@ -45,7 +45,7 @@ Convert enhanced text to DiagramIR.
 >>> diagram = converter.convert("Start -> [parallel: Process A, Process B] -> End")
 ```
 
-### *class* ij.converters.LLMConverter(api_key=None, model='gpt-4o-mini', temperature=0.3, , max_retries=0)
+### *class* ij.converters.LLMConverter(api_key=None, model='gpt-4o-mini', temperature=0.3, `*`, max_retries=0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

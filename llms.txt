@@ -2,11 +2,10 @@
 
 > Idea Junction - Connect of vague ideas and evolve them to fully functional systems
 
-
 ## Pages
 
-- [ij - Idea Junction](index.html.md): &#42;&#42;Connect vague ideas and evolve them to fully functional systems&#42;&#42;
-- [API reference](api.html.md): | &#96;ij&#96;   | Idea Junction - Connect vague ideas and evolve them to fully functional systems.   |
+- [ij - Idea Junction](index.html.md): Connect vague ideas and evolve them to fully functional systems
+- [API reference](api.html.md): | ij | Idea Junction - Connect vague ideas and evolve them to fully functional systems. |
 - [ij](_autosummary/ij.html.md): Idea Junction - Connect vague ideas and evolve them to fully functional systems.
 - [ij.importers](_autosummary/ij.importers.html.md): Import diagrams from external sources.
 - [ij.importers.database](_autosummary/ij.importers.database.html.md): Import diagrams from database schemas.
@@ -49,7 +48,7 @@
 - [ij.validation](_autosummary/ij.validation.html.md): Diagram validation and linting.
 - [ij.viewer](_autosummary/ij.viewer.html.md): Interactive web viewer for diagrams.
 - [ij.viewer.server](_autosummary/ij.viewer.server.html.md): Web server for interactive diagram viewing.
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-11-26 12:55 UTC&#42;&#42; from commit &lt;a href="https://github.com/i2m...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 17:02 UTC from commit 83b8e0e on branch master, for ij 0....
 
 ## Optional
 

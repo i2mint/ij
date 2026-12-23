@@ -306,8 +306,10 @@
 <span class="sd">to use Mermaid for its GitHub integration and simplicity.</span>
 <span class="sd">"""</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Optional</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..core</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiagramIR</span><span class="p">,</span> <span class="n">EdgeType</span><span class="p">,</span> <span class="n">NodeType</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._quoting</span><span class="w"> </span><span class="kn">import</span> <span class="n">mermaid_ids</span><span class="p">,</span> <span class="n">mermaid_text</span><span class="p">,</span> <span class="n">yaml_text</span>
 
 
 <div class="viewcode-block" id="MermaidRenderer">
@@ -337,11 +339,12 @@
         <span class="n">EdgeType</span><span class="o">.</span><span class="n">UNDIRECTED</span><span class="p">:</span> <span class="s2">"---"</span><span class="p">,</span>
     <span class="p">}</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">direction</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"TD"</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">direction</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Initialize renderer.</span>
 
 <span class="sd">        Args:</span>
-<span class="sd">            direction: Flow direction (TD=top-down, LR=left-right, etc.)</span>
+<span class="sd">            direction: Flow direction (TD=top-down, LR=left-right, etc.). By default,</span>
+<span class="sd">                the diagram's own (its ``direction`` metadata), else TD.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">direction</span> <span class="o">=</span> <span class="n">direction</span>
 
@@ -359,20 +362,24 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="n">diagram</span><span class="o">.</span><span class="n">validate</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid diagram structure"</span><span class="p">)</span>
 
-        <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"flowchart </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">direction</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+        <span class="n">direction</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">direction</span> <span class="ow">or</span> <span class="n">diagram</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"direction"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"TD"</span>
+        <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"flowchart </span><span class="si">{</span><span class="n">direction</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
 
         <span class="c1"># Add title if present</span>
         <span class="k">if</span> <span class="s2">"title"</span> <span class="ow">in</span> <span class="n">diagram</span><span class="o">.</span><span class="n">metadata</span><span class="p">:</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"---</span><span class="se">\n</span><span class="s2">title: </span><span class="si">{</span><span class="n">diagram</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s1">'title'</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">---"</span><span class="p">)</span>
+            <span class="n">title</span> <span class="o">=</span> <span class="n">yaml_text</span><span class="p">(</span><span class="n">diagram</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"title"</span><span class="p">])</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"---</span><span class="se">\n</span><span class="s2">title: </span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="se">\n</span><span class="s2">---"</span><span class="p">)</span>
 
         <span class="c1"># Render nodes</span>
+        <span class="n">ids</span> <span class="o">=</span> <span class="n">mermaid_ids</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">id</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">diagram</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">diagram</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
-            <span class="n">node_def</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_render_node</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+            <span class="n">node_def</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_render_node</span><span class="p">(</span><span class="n">replace</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="n">ids</span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">]))</span>
             <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    </span><span class="si">{</span><span class="n">node_def</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="c1"># Render edges</span>
         <span class="k">for</span> <span class="n">edge</span> <span class="ow">in</span> <span class="n">diagram</span><span class="o">.</span><span class="n">edges</span><span class="p">:</span>
-            <span class="n">edge_def</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_render_edge</span><span class="p">(</span><span class="n">edge</span><span class="p">)</span>
+            <span class="n">source</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="n">ids</span><span class="p">[</span><span class="n">edge</span><span class="o">.</span><span class="n">source</span><span class="p">],</span> <span class="n">ids</span><span class="p">[</span><span class="n">edge</span><span class="o">.</span><span class="n">target</span><span class="p">]</span>
+            <span class="n">edge_def</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_render_edge</span><span class="p">(</span><span class="n">replace</span><span class="p">(</span><span class="n">edge</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">target</span><span class="p">))</span>
             <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    </span><span class="si">{</span><span class="n">edge_def</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span></div>
@@ -381,9 +388,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_render_node</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Render a single node to Mermaid syntax."""</span>
         <span class="n">shape_start</span><span class="p">,</span> <span class="n">shape_end</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">NODE_SHAPES</span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">node_type</span><span class="p">]</span>
-        <span class="c1"># Sanitize label for Mermaid</span>
-        <span class="n">label</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">label</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'"'</span><span class="p">,</span> <span class="s2">"'"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="si">}{</span><span class="n">shape_start</span><span class="si">}{</span><span class="n">label</span><span class="si">}{</span><span class="n">shape_end</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="si">}{</span><span class="n">shape_start</span><span class="si">}{</span><span class="n">mermaid_text</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">label</span><span class="p">)</span><span class="si">}{</span><span class="n">shape_end</span><span class="si">}</span><span class="s2">"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_render_edge</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">edge</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Render a single edge to Mermaid syntax."""</span>
@@ -391,8 +396,7 @@
 
         <span class="k">if</span> <span class="n">edge</span><span class="o">.</span><span class="n">label</span><span class="p">:</span>
             <span class="c1"># Edge with label</span>
-            <span class="n">label</span> <span class="o">=</span> <span class="n">edge</span><span class="o">.</span><span class="n">label</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'"'</span><span class="p">,</span> <span class="s2">"'"</span><span class="p">)</span>
-            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">edge</span><span class="o">.</span><span class="n">source</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">arrow</span><span class="si">}</span><span class="s2">|</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">| </span><span class="si">{</span><span class="n">edge</span><span class="o">.</span><span class="n">target</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">edge</span><span class="o">.</span><span class="n">source</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">arrow</span><span class="si">}</span><span class="s2">|</span><span class="si">{</span><span class="n">mermaid_text</span><span class="p">(</span><span class="n">edge</span><span class="o">.</span><span class="n">label</span><span class="p">)</span><span class="si">}</span><span class="s2">| </span><span class="si">{</span><span class="n">edge</span><span class="o">.</span><span class="n">target</span><span class="si">}</span><span class="s2">"</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="c1"># Simple edge</span>
             <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">edge</span><span class="o">.</span><span class="n">source</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">arrow</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">edge</span><span class="o">.</span><span class="n">target</span><span class="si">}</span><span class="s2">"</span>
@@ -439,7 +443,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=0d95f3a7"></script>
+</div><script src="../../../_static/documentation_options.js?v=a4d587c1"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -16,7 +16,7 @@ diagram generation (10-20x faster initial drafts).
 | [`UnusableDiagramError`](#ij.converters.llm_converter.UnusableDiagramError)(message, \*, raw, ...)   | Model output that holds no usable diagram.   |
 |------------------------------------------------------------------------------------------------|----------------------------------------------|
 
-### *class* ij.converters.llm_converter.LLMConverter(api_key=None, model='gpt-4o-mini', temperature=0.3, , max_retries=0)
+### *class* ij.converters.llm_converter.LLMConverter(api_key=None, model='gpt-4o-mini', temperature=0.3, `*`, max_retries=0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -87,7 +87,7 @@ Refine an existing diagram based on feedback.
 ... )
 ```
 
-### *exception* ij.converters.llm_converter.UnusableDiagramError(message, , raw, unparsed_lines)
+### *exception* ij.converters.llm_converter.UnusableDiagramError(message, `*`, raw, unparsed_lines)
 
 Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
 

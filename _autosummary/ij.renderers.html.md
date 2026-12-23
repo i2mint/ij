@@ -132,7 +132,7 @@ Create sequence diagram from text description.
 >>> diagram = analyzer.from_text_description(text)
 ```
 
-### *class* ij.renderers.MermaidRenderer(direction='TD')
+### *class* ij.renderers.MermaidRenderer(direction=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

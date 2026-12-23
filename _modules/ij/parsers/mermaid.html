@@ -317,6 +317,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._quoting</span><span class="w"> </span><span class="kn">import</span> <span class="n">mermaid_label</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..core</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiagramIR</span><span class="p">,</span> <span class="n">Edge</span><span class="p">,</span> <span class="n">EdgeType</span><span class="p">,</span> <span class="n">Node</span><span class="p">,</span> <span class="n">NodeType</span>
 
 
@@ -349,7 +350,7 @@
 <span class="sd">    """</span>
 
     <span class="c1"># Pattern for flowchart declaration ('graph' is Mermaid's legacy synonym)</span>
-    <span class="n">FLOWCHART_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?:flowchart|graph)\s+(TD|LR|BT|RL)"</span><span class="p">)</span>
+    <span class="n">FLOWCHART_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?:flowchart|graph)\s+(TD|TB|LR|BT|RL)"</span><span class="p">)</span>
 
     <span class="c1"># Pattern for title</span>
     <span class="n">TITLE_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"title:\s*(.+)"</span><span class="p">)</span>
@@ -375,10 +376,10 @@
         <span class="p">(</span><span class="s2">"["</span><span class="p">,</span> <span class="s2">"]"</span><span class="p">,</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">PROCESS</span><span class="p">),</span>  <span class="c1"># Rectangle: n1[Label]</span>
     <span class="p">]</span>
 
-    <span class="c1"># Pattern for node with shape</span>
+    <span class="c1"># Pattern for node with shape. A label in double quotes may hold the closing delimiter</span>
     <span class="n">NODE_PATTERNS</span> <span class="o">=</span> <span class="p">[</span>
         <span class="p">(</span>
-            <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">rf</span><span class="s2">"(\w+)</span><span class="si">{</span><span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">opening</span><span class="p">)</span><span class="si">}</span><span class="s2">(.+?)</span><span class="si">{</span><span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">closing</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
+            <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">rf</span><span class="s1">'(\w+)</span><span class="si">{</span><span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">opening</span><span class="p">)</span><span class="si">}</span><span class="s1">("[^"]*"|.+?)</span><span class="si">{</span><span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">closing</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">),</span>
             <span class="n">node_type</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">for</span> <span class="n">opening</span><span class="p">,</span> <span class="n">closing</span><span class="p">,</span> <span class="n">node_type</span> <span class="ow">in</span> <span class="n">NODE_SHAPES</span>
@@ -410,7 +411,7 @@
 
     <span class="c1"># An edge link: an arrow with an optional `|label|`. Used with re.split, so</span>
     <span class="c1"># an edge line becomes [endpoint, arrow, label, endpoint, arrow, label, ...]</span>
-    <span class="n">LINK_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">rf</span><span class="s2">"\s*(</span><span class="si">{</span><span class="n">_ARROWS</span><span class="si">}</span><span class="s2">)(?:\|([^|]*)\|)?\s*"</span><span class="p">)</span>
+    <span class="n">LINK_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">rf</span><span class="s1">'\s*(</span><span class="si">{</span><span class="n">_ARROWS</span><span class="si">}</span><span class="s1">)(?:\|("[^"]*"|[^|]*)\|)?\s*'</span><span class="p">)</span>
 
     <span class="c1"># Non-canonical link spellings, normalized to the `ARROW|label|` form before</span>
     <span class="c1"># parsing. The first is *invalid* Mermaid but a frequent LLM drift (observed</span>
@@ -485,13 +486,16 @@
             <span class="c1"># Check for title</span>
             <span class="n">title_match</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">TITLE_PATTERN</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">title_match</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span> <span class="o">=</span> <span class="n">title_match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_title_text</span><span class="p">(</span><span class="n">title_match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
                 <span class="k">continue</span>
 
             <span class="c1"># Check for flowchart declaration</span>
             <span class="n">flowchart_match</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">FLOWCHART_PATTERN</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">flowchart_match</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"direction"</span><span class="p">]</span> <span class="o">=</span> <span class="n">flowchart_match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+                <span class="c1"># TB is the other name of TD: one of them is enough for the renderers</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"direction"</span><span class="p">]</span> <span class="o">=</span> <span class="n">flowchart_match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span>
+                    <span class="s2">"TB"</span><span class="p">,</span> <span class="s2">"TD"</span>
+                <span class="p">)</span>
                 <span class="k">continue</span>
 
             <span class="c1"># Try to parse as edge, then as node</span>
@@ -519,11 +523,13 @@
 <span class="sd">        Returns:</span>
 <span class="sd">            True if successfully parsed, False otherwise</span>
 <span class="sd">        """</span>
-        <span class="k">for</span> <span class="n">pattern</span><span class="p">,</span> <span class="n">node_type</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">NODE_PATTERNS</span><span class="p">:</span>
-            <span class="n">match</span> <span class="o">=</span> <span class="n">pattern</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_add_node</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">node_type</span><span class="p">)</span>
-                <span class="k">return</span> <span class="kc">True</span>
+        <span class="c1"># At the start of the line first: what looks like a node further on may be label text</span>
+        <span class="k">for</span> <span class="n">find</span> <span class="ow">in</span> <span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">Pattern</span><span class="o">.</span><span class="n">match</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">Pattern</span><span class="o">.</span><span class="n">search</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">pattern</span><span class="p">,</span> <span class="n">node_type</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">NODE_PATTERNS</span><span class="p">:</span>
+                <span class="n">match</span> <span class="o">=</span> <span class="n">find</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_add_node</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">node_type</span><span class="p">)</span>
+                    <span class="k">return</span> <span class="kc">True</span>
 
         <span class="c1"># A bare id on its own line declares a node labelled by its id</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">BARE_ID_PATTERN</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">line</span><span class="p">):</span>
@@ -532,16 +538,19 @@
 
         <span class="k">return</span> <span class="kc">False</span>
 
+    <span class="c1">#: Quoted text. An apostrophe only quotes a whole label: in ``[Don't stop]`` it is</span>
+    <span class="c1">#: a letter like any other, as is a double quote that never closes.</span>
+    <span class="n">_QUOTED_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"</span><span class="se">\"</span><span class="s2">[^</span><span class="se">\"</span><span class="s2">]*</span><span class="se">\"</span><span class="s2">|(?&lt;=[(\[{])'[^']*'(?=[)\]}])"</span><span class="p">)</span>
+
     <span class="c1">#: A node label: quoted text, or a bracketed run (one nesting level deep)</span>
     <span class="n">_LABEL_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
-        <span class="sa">r</span><span class="s2">"</span><span class="se">\"</span><span class="s2">[^</span><span class="se">\"</span><span class="s2">]*</span><span class="se">\"</span><span class="s2">|'[^']*'|\[(?:[^\[\]]|\[[^\[\]]*\])*\]"</span>
+        <span class="sa">r</span><span class="s2">"[(\[{]'[^']*'[)\]}]|</span><span class="se">\"</span><span class="s2">[^</span><span class="se">\"</span><span class="s2">]*</span><span class="se">\"</span><span class="s2">|\[(?:[^\[\]]|\[[^\[\]]*\])*\]"</span>
         <span class="sa">r</span><span class="s2">"|\{[^</span><span class="si">{}</span><span class="s2">]*\}|\((?:[^()]|\([^()]*\))*\)"</span>
     <span class="p">)</span>
 
-    <span class="c1">#: Delimiters that open / close a node label, and the quote characters</span>
+    <span class="c1">#: Delimiters that open / close a node label</span>
     <span class="n">_OPENERS</span> <span class="o">=</span> <span class="s2">"([{"</span>
     <span class="n">_CLOSERS</span> <span class="o">=</span> <span class="s2">")]}"</span>
-    <span class="n">_QUOTES</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\"</span><span class="s2">'"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_split_links</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">line</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Split a line on link arrows that sit outside node labels.</span>
@@ -557,14 +566,14 @@
 <span class="sd">        Returns:</span>
 <span class="sd">            The alternating endpoint / arrow / label parts, as ``re.split`` gives</span>
 <span class="sd">        """</span>
-        <span class="n">parts</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">depth</span><span class="p">,</span> <span class="n">quote</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">""</span>
+        <span class="n">parts</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">depth</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
         <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">line</span><span class="p">):</span>
             <span class="n">char</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
-            <span class="k">if</span> <span class="n">quote</span><span class="p">:</span>
-                <span class="n">quote</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">char</span> <span class="o">==</span> <span class="n">quote</span> <span class="k">else</span> <span class="n">quote</span>
-            <span class="k">elif</span> <span class="n">char</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_QUOTES</span><span class="p">:</span>
-                <span class="n">quote</span> <span class="o">=</span> <span class="n">char</span>
-            <span class="k">elif</span> <span class="n">char</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_OPENERS</span><span class="p">:</span>
+            <span class="n">quoted</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_QUOTED_PATTERN</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">quoted</span><span class="p">:</span>
+                <span class="n">i</span> <span class="o">=</span> <span class="n">quoted</span><span class="o">.</span><span class="n">end</span><span class="p">()</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">char</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_OPENERS</span><span class="p">:</span>
                 <span class="n">depth</span> <span class="o">+=</span> <span class="mi">1</span>
             <span class="k">elif</span> <span class="n">char</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_CLOSERS</span><span class="p">:</span>
                 <span class="n">depth</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">depth</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
@@ -607,7 +616,7 @@
                 <span class="n">Edge</span><span class="p">(</span>
                     <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span>
                     <span class="n">target</span><span class="o">=</span><span class="n">target</span><span class="p">,</span>
-                    <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">if</span> <span class="n">label</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                    <span class="n">label</span><span class="o">=</span><span class="n">mermaid_label</span><span class="p">(</span><span class="n">label</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span> <span class="k">if</span> <span class="n">label</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
                     <span class="n">edge_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ARROW_TO_EDGE_TYPE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">arrow</span><span class="p">,</span> <span class="n">EdgeType</span><span class="o">.</span><span class="n">DIRECT</span><span class="p">),</span>
                 <span class="p">)</span>
             <span class="p">)</span>
@@ -656,6 +665,13 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_add_node</span><span class="p">(</span><span class="n">endpoint</span><span class="p">,</span> <span class="n">endpoint</span><span class="p">,</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">PROCESS</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">endpoint</span>
 
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_title_text</span><span class="p">(</span><span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The text of a title, which may be a quoted YAML string."""</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">title</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">title</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">title</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'"'</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"</span><span class="se">\\</span><span class="s2">(.)"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"\1"</span><span class="p">,</span> <span class="n">title</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">title</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_add_node</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">node_type</span><span class="p">:</span> <span class="n">NodeType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Register a node the first time it is seen.</span>
 
@@ -665,6 +681,7 @@
 <span class="sd">            node_type: Shape-derived node type; a START whose label reads like a</span>
 <span class="sd">                terminus (see END_LABEL_WORDS) is recorded as an END</span>
 <span class="sd">        """</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="n">mermaid_label</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">node_type</span> <span class="o">==</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">START</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span>
             <span class="n">word</span> <span class="ow">in</span> <span class="n">label</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">END_LABEL_WORDS</span>
         <span class="p">):</span>
@@ -735,7 +752,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=0d95f3a7"></script>
+</div><script src="../../../_static/documentation_options.js?v=a4d587c1"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

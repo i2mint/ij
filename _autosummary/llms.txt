@@ -2,7 +2,6 @@
 
 > Idea Junction - Connect of vague ideas and evolve them to fully functional systems
 
-
 ## Pages in this subsection
 
 - [ij](ij.html.md): Idea Junction - Connect vague ideas and evolve them to fully functional systems.

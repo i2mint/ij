@@ -91,7 +91,7 @@ Get renderer instance for a format.
 
 Enhanced CLI entry point.
 
-### ij.cli_enhanced.resolve_output_format(format_name=None, , output=None, input_format=None)
+### ij.cli_enhanced.resolve_output_format(format_name=None, `*`, output=None, input_format=None)
 
 The format a command writes in. Every rendering command uses this one rule.
 

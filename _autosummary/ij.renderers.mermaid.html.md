@@ -10,7 +10,7 @@ to use Mermaid for its GitHub integration and simplicity.
 | [`MermaidRenderer`](#ij.renderers.mermaid.MermaidRenderer)([direction])   | Renders DiagramIR to Mermaid syntax.   |
 |---------------------------------------------------------------------------------|----------------------------------------|
 
-### *class* ij.renderers.mermaid.MermaidRenderer(direction='TD')
+### *class* ij.renderers.mermaid.MermaidRenderer(direction=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

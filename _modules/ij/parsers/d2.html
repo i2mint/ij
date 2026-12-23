@@ -310,6 +310,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._quoting</span><span class="w"> </span><span class="kn">import</span> <span class="n">D2_KEYWORDS</span><span class="p">,</span> <span class="n">unquoted</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..core</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiagramIR</span><span class="p">,</span> <span class="n">Edge</span><span class="p">,</span> <span class="n">EdgeType</span><span class="p">,</span> <span class="n">Node</span><span class="p">,</span> <span class="n">NodeType</span>
 
 
@@ -320,8 +321,82 @@
 
 
 
-<span class="c1"># Two links on one line (``a -- b -&gt; c``): D2 chains them, this parser reads one</span>
-<span class="n">_CHAIN_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?:&lt;-&gt;|-&gt;|--)\s*\w+\s*(?:&lt;-&gt;|-&gt;|--)"</span><span class="p">)</span>
+<span class="n">_STRING</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">'"(?:</span><span class="se">\\</span><span class="s1">.|[^"</span><span class="se">\\</span><span class="s1">])*"'</span> <span class="sa">r</span><span class="s2">"|'[^']*'"</span>
+
+<span class="c1"># An id: a quoted string, or a run of characters (spaces and single hyphens included)</span>
+<span class="n">_ID</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="sa">rf</span><span class="s2">"""(?:</span><span class="si">{</span><span class="n">_STRING</span><span class="si">}</span><span class="s2">|[^\s"'|:;</span><span class="se">{{}}</span><span class="s2">\[\]()&lt;&gt;#*&amp;!@.-]"""</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""(?:[^"'|:;{}\[\]()&lt;&gt;#*\n-]|-(?![-&gt;]))*)"""</span>
+<span class="p">)</span>
+
+<span class="c1"># A label: a quoted string, or everything up to a block or a comment. ``@file`` is an</span>
+<span class="c1"># import, and ``null`` removes the node.</span>
+<span class="n">_LABEL</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="sa">rf</span><span class="s2">"""(?:</span><span class="si">{</span><span class="n">_STRING</span><span class="si">}</span><span class="s2">|(?!null\s*(?:\#|$)|[\s"'|;</span><span class="se">{{}}</span><span class="s2">\[#@])"""</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""(?:(?!\s\#)(?:\$\{[^{}]*\}|[^;{}]))+)"""</span>
+<span class="p">)</span>
+
+<span class="n">_NODE_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">rf</span><span class="s2">"(?P&lt;id&gt;</span><span class="si">{</span><span class="n">_ID</span><span class="si">}</span><span class="s2">)\s*:\s*(?P&lt;label&gt;</span><span class="si">{</span><span class="n">_LABEL</span><span class="si">}</span><span class="s2">)\s*(?P&lt;rest&gt;.*)"</span><span class="p">)</span>
+
+<span class="n">_ARROW</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"&lt;-&gt;|-&gt;|--"</span>
+
+<span class="n">_EDGE_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">rf</span><span class="s2">"(?P&lt;source&gt;</span><span class="si">{</span><span class="n">_ID</span><span class="si">}</span><span class="s2">)\s*(?P&lt;arrow&gt;</span><span class="si">{</span><span class="n">_ARROW</span><span class="si">}</span><span class="s2">)\s*(?P&lt;target&gt;</span><span class="si">{</span><span class="n">_ID</span><span class="si">}</span><span class="s2">)"</span>
+    <span class="sa">rf</span><span class="s2">"(?:\s*:\s*(?P&lt;label&gt;</span><span class="si">{</span><span class="n">_LABEL</span><span class="si">}</span><span class="s2">))?\s*(?P&lt;rest&gt;.*)"</span>
+<span class="p">)</span>
+
+<span class="n">_SHAPE_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\bshape:\s*[</span><span class="se">\"</span><span class="s2">']?([\w-]+)"</span><span class="p">)</span>
+
+<span class="c1"># A text block (``n1: |md``), which goes on until the same bars, on this line or a later one</span>
+<span class="n">_TEXT_BLOCK_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">rf</span><span class="s2">"(?P&lt;key&gt;(?:</span><span class="si">{</span><span class="n">_STRING</span><span class="si">}</span><span class="s2">|[^</span><span class="se">\"</span><span class="s2">'|:])*):\s*(?P&lt;bars&gt;\|+[^\w\s|]?)(?P&lt;text&gt;.*)"</span>
+<span class="p">)</span>
+
+<span class="c1"># A string starts where a value or an id does: the apostrophe of ``Bob's`` is a letter</span>
+<span class="n">_STRING_TOKEN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">rf</span><span class="s2">"(^|[:;.</span><span class="se">{{</span><span class="s2">(\[&gt;-])\s*(?:</span><span class="si">{</span><span class="n">_STRING</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+
+<span class="c1"># What a line opens a block for, when it is not a node with a label</span>
+<span class="n">_BLOCK_KEY_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">rf</span><span class="s2">"(?P&lt;id&gt;</span><span class="si">{</span><span class="n">_ID</span><span class="si">}</span><span class="s2">)\s*(?::\s*)?\</span><span class="se">{{</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># Shapes whose block lists fields</span>
+<span class="n">_SHAPES_WITH_FIELDS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"sql_table"</span><span class="p">,</span> <span class="s2">"class"</span><span class="p">}</span>
+
+<span class="c1"># Boards: blocks named by a keyword that hold nodes</span>
+<span class="n">_BOARDS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"layers"</span><span class="p">,</span> <span class="s2">"scenarios"</span><span class="p">,</span> <span class="s2">"steps"</span><span class="p">}</span>
+
+<span class="c1"># What an open block belongs to, when not to a node: something that holds no nodes</span>
+<span class="c1"># (properties, fields), or a container without a label</span>
+<span class="n">_SKIPPED</span><span class="p">,</span> <span class="n">_CONTAINER</span> <span class="o">=</span> <span class="nb">object</span><span class="p">(),</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_depth_change</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""How many more blocks a line opens than it closes.</span>
+
+<span class="sd">    &gt;&gt;&gt; _depth_change('a: "{" {'), _depth_change("} # {"), _depth_change("a: {shape: oval}")</span>
+<span class="sd">    (1, -1, 0)</span>
+<span class="sd">    """</span>
+    <span class="n">line</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?:^|\s)#.*"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">_STRING_TOKEN</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\1"</span><span class="p">,</span> <span class="n">line</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">line</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"{"</span><span class="p">)</span> <span class="o">-</span> <span class="n">line</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"}"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_text</span><span class="p">(</span><span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The text of an id or a label, which may be quoted.</span>
+
+<span class="sd">    &gt;&gt;&gt; print(_text('"a \\\\"b\\\\""'), _text("'c'"), _text("d e "))</span>
+<span class="sd">    a "b" c d e</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">token</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'"'</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">unquoted</span><span class="p">(</span><span class="n">token</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">token</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">token</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"'"</span><span class="p">)</span> <span class="k">else</span> <span class="n">token</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_sets_a_property</span><span class="p">(</span><span class="n">node_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether an unquoted key names a property (of a node, or of the diagram).</span>
+
+<span class="sd">    &gt;&gt;&gt; _sets_a_property("n1.style.fill"), _sets_a_property("n1")</span>
+<span class="sd">    (True, False)</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">D2_KEYWORDS</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">node_id</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="D2Parser">
@@ -379,66 +454,90 @@
 
         <span class="n">lines</span> <span class="o">=</span> <span class="n">d2_text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">blocks</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># what each open block belongs to: a node id, _SKIPPED or _CONTAINER</span>
 
         <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
             <span class="n">line</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
 
             <span class="c1"># Skip empty lines and comments</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">line</span> <span class="ow">or</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"#"</span><span class="p">):</span>
-                <span class="c1"># Check for title comment</span>
-                <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"#"</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">):</span>
+                <span class="c1"># A comment above everything else is the title</span>
+                <span class="n">is_above</span> <span class="o">=</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nodes</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">edges</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"#"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">is_above</span><span class="p">:</span>
                     <span class="n">title</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
                     <span class="k">if</span> <span class="n">title</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">title</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">" "</span><span class="p">):</span>
                         <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span> <span class="o">=</span> <span class="n">title</span>
                 <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
                 <span class="k">continue</span>
 
+            <span class="n">change</span> <span class="o">=</span> <span class="n">_depth_change</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+            <span class="n">owner</span> <span class="o">=</span> <span class="n">blocks</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">blocks</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="n">opened</span> <span class="o">=</span> <span class="n">owner</span>  <span class="c1"># what a block that this line opens belongs to</span>
+            <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+
+            <span class="n">text_block</span> <span class="o">=</span> <span class="n">_TEXT_BLOCK_PATTERN</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">text_block</span><span class="p">:</span>  <span class="c1"># its lines are prose</span>
+                <span class="n">bars</span> <span class="o">=</span> <span class="n">text_block</span><span class="p">[</span><span class="s2">"bars"</span><span class="p">][::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+                <span class="n">rest</span> <span class="o">=</span> <span class="p">[</span><span class="n">text_block</span><span class="p">[</span><span class="s2">"text"</span><span class="p">],</span> <span class="o">*</span><span class="n">lines</span><span class="p">[</span><span class="n">i</span><span class="p">:]]</span>
+                <span class="n">end</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">text</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rest</span><span class="p">)</span> <span class="k">if</span> <span class="n">bars</span> <span class="ow">in</span> <span class="n">text</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
+                <span class="n">change</span> <span class="o">=</span> <span class="mi">0</span>
+                <span class="k">if</span> <span class="n">end</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">i</span> <span class="o">+=</span> <span class="n">end</span>
+                    <span class="n">change</span> <span class="o">=</span> <span class="n">_depth_change</span><span class="p">(</span><span class="n">rest</span><span class="p">[</span><span class="n">end</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+                <span class="n">opened</span> <span class="o">=</span> <span class="n">_SKIPPED</span>
+                <span class="n">line</span> <span class="o">=</span> <span class="n">text_block</span><span class="p">[</span><span class="s2">"key"</span><span class="p">]</span>  <span class="c1"># an edge, or nothing more to read</span>
+
+            <span class="k">if</span> <span class="n">change</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">del</span> <span class="n">blocks</span><span class="p">[</span><span class="n">change</span><span class="p">:]</span>
+            <span class="k">if</span> <span class="n">owner</span> <span class="o">==</span> <span class="n">_SKIPPED</span> <span class="ow">or</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"("</span><span class="p">):</span>  <span class="c1"># ``(a -&gt; b)[0].style: ...``</span>
+                <span class="n">blocks</span> <span class="o">+=</span> <span class="p">[</span><span class="n">_SKIPPED</span><span class="p">]</span> <span class="o">*</span> <span class="n">change</span>
+                <span class="k">continue</span>
+
             <span class="c1"># Check for direction</span>
-            <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"direction:"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">blocks</span> <span class="ow">and</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"direction:"</span><span class="p">):</span>
                 <span class="n">direction</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"direction"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_convert_direction</span><span class="p">(</span><span class="n">direction</span><span class="p">)</span>
-                <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
                 <span class="k">continue</span>
 
-            <span class="c1"># Check for node definition with block</span>
-            <span class="n">node_match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s1">'(\w+):\s*"([^"]+)"\s*\{'</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
+            <span class="c1"># Check for the shape of the node this block is about</span>
+            <span class="n">shape_match</span> <span class="o">=</span> <span class="n">_SHAPE_PATTERN</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">shape_match</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">owner</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">owner</span><span class="p">]</span><span class="o">.</span><span class="n">node_type</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_node_type</span><span class="p">(</span><span class="n">shape_match</span><span class="p">)</span>
+                <span class="n">blocks</span> <span class="o">+=</span> <span class="p">[</span><span class="n">_SKIPPED</span><span class="p">]</span> <span class="o">*</span> <span class="n">change</span>
+                <span class="k">continue</span>
+
+            <span class="k">if</span> <span class="n">change</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lists_fields</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">lines</span><span class="p">[</span><span class="n">i</span><span class="p">:]):</span>
+                <span class="n">opened</span> <span class="o">=</span> <span class="n">_SKIPPED</span>
+
+            <span class="c1"># Check for node definition</span>
+            <span class="n">node_match</span> <span class="o">=</span> <span class="n">_NODE_PATTERN</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">node_match</span><span class="p">:</span>
-                <span class="n">node_id</span> <span class="o">=</span> <span class="n">node_match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-                <span class="n">label</span> <span class="o">=</span> <span class="n">node_match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-                <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">node_id</span><span class="p">,</span> <span class="n">label</span> <span class="o">=</span> <span class="n">_text</span><span class="p">(</span><span class="n">node_match</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]),</span> <span class="n">_text</span><span class="p">(</span><span class="n">node_match</span><span class="p">[</span><span class="s2">"label"</span><span class="p">])</span>
+                <span class="n">block</span> <span class="o">=</span> <span class="n">node_match</span><span class="p">[</span><span class="s2">"rest"</span><span class="p">]</span>
+                <span class="n">has_block</span> <span class="o">=</span> <span class="n">block</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"{"</span><span class="p">)</span>
+                <span class="n">is_word_with_string</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">blocks</span> <span class="ow">and</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\w+:\s*"'</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
+                <span class="k">if</span> <span class="p">(</span>
+                    <span class="ow">not</span> <span class="n">is_word_with_string</span>
+                    <span class="ow">and</span> <span class="n">node_match</span><span class="p">[</span><span class="s2">"id"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="s2">"</span><span class="se">\"</span><span class="s2">'"</span>
+                    <span class="ow">and</span> <span class="n">_sets_a_property</span><span class="p">(</span><span class="n">node_id</span><span class="p">)</span>
+                <span class="p">):</span>
+                    <span class="n">blocks</span> <span class="o">+=</span> <span class="p">[</span><span class="n">_SKIPPED</span><span class="p">]</span> <span class="o">*</span> <span class="n">change</span>
+                    <span class="k">continue</span>
 
-                <span class="c1"># Parse node properties</span>
-                <span class="n">shape</span> <span class="o">=</span> <span class="s2">"rectangle"</span>  <span class="c1"># default</span>
-                <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
-                    <span class="n">prop_line</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-                    <span class="k">if</span> <span class="n">prop_line</span> <span class="o">==</span> <span class="s2">"}"</span><span class="p">:</span>
-                        <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
-                        <span class="k">break</span>
-                    <span class="k">if</span> <span class="n">prop_line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"shape:"</span><span class="p">):</span>
-                        <span class="n">shape</span> <span class="o">=</span> <span class="n">prop_line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-                    <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
-
-                <span class="n">node_type</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">SHAPE_TO_TYPE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">PROCESS</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">node_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">node_id</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">node_type</span><span class="o">=</span><span class="n">node_type</span><span class="p">)</span>
-                <span class="k">continue</span>
-
-            <span class="c1"># Check for simple node</span>
-            <span class="n">simple_node</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s1">'(\w+):\s*"([^"]+)"'</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">simple_node</span><span class="p">:</span>
-                <span class="n">node_id</span> <span class="o">=</span> <span class="n">simple_node</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-                <span class="n">label</span> <span class="o">=</span> <span class="n">simple_node</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">node_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">has_block</span> <span class="ow">or</span> <span class="n">node_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
+                    <span class="n">shape_match</span> <span class="o">=</span> <span class="n">_SHAPE_PATTERN</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">block</span><span class="p">)</span> <span class="k">if</span> <span class="n">has_block</span> <span class="k">else</span> <span class="kc">None</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">node_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
-                        <span class="nb">id</span><span class="o">=</span><span class="n">node_id</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">node_type</span><span class="o">=</span><span class="n">NodeType</span><span class="o">.</span><span class="n">PROCESS</span>
+                        <span class="nb">id</span><span class="o">=</span><span class="n">node_id</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">node_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_node_type</span><span class="p">(</span><span class="n">shape_match</span><span class="p">)</span>
                     <span class="p">)</span>
-                <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">blocks</span> <span class="o">+=</span> <span class="p">[</span><span class="n">_SKIPPED</span> <span class="k">if</span> <span class="n">opened</span> <span class="o">==</span> <span class="n">_SKIPPED</span> <span class="k">else</span> <span class="n">node_id</span><span class="p">]</span> <span class="o">*</span> <span class="n">change</span>
                 <span class="k">continue</span>
 
             <span class="c1"># Check for edge</span>
             <span class="n">edge_match</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parse_edge_line</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">edge_match</span><span class="p">:</span>
-                <span class="n">source</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">edge_type</span> <span class="o">=</span> <span class="n">edge_match</span>
-                <span class="k">if</span> <span class="n">_CHAIN_PATTERN</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">line</span><span class="p">):</span>
+                <span class="n">source</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">edge_type</span><span class="p">,</span> <span class="n">is_chain</span> <span class="o">=</span> <span class="n">edge_match</span>
+                <span class="k">if</span> <span class="n">is_chain</span><span class="p">:</span>
                     <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                         <span class="sa">f</span><span class="s2">"D2 edge chain not supported, only the first link was "</span>
                         <span class="sa">f</span><span class="s2">"kept: </span><span class="si">{</span><span class="n">line</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span>
@@ -458,10 +557,15 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">edges</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                     <span class="n">Edge</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">target</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">edge_type</span><span class="o">=</span><span class="n">edge_type</span><span class="p">)</span>
                 <span class="p">)</span>
-                <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
-                <span class="k">continue</span>
+                <span class="n">opened</span> <span class="o">=</span> <span class="n">_SKIPPED</span>
+            <span class="k">elif</span> <span class="n">change</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">opened</span> <span class="o">!=</span> <span class="n">_SKIPPED</span><span class="p">:</span>
+                <span class="n">key_match</span> <span class="o">=</span> <span class="n">_BLOCK_KEY_PATTERN</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+                <span class="n">key</span> <span class="o">=</span> <span class="n">key_match</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="k">if</span> <span class="n">key_match</span> <span class="k">else</span> <span class="s2">"style"</span>
+                <span class="n">is_board</span> <span class="o">=</span> <span class="n">key</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">in</span> <span class="n">_BOARDS</span>
+                <span class="n">is_property</span> <span class="o">=</span> <span class="n">_sets_a_property</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">is_board</span>
+                <span class="n">opened</span> <span class="o">=</span> <span class="n">_SKIPPED</span> <span class="k">if</span> <span class="n">is_property</span> <span class="k">else</span> <span class="n">_CONTAINER</span>
 
-            <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">blocks</span> <span class="o">+=</span> <span class="p">[</span><span class="n">opened</span><span class="p">]</span> <span class="o">*</span> <span class="n">change</span>
 
         <span class="c1"># Infer START/END for oval nodes</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_infer_start_end</span><span class="p">()</span>
@@ -478,62 +582,55 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_parse_edge_line</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">line</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">EdgeType</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Parse an edge line.</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">EdgeType</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Parse an edge line, such as ``n1 -&gt; n2: "label" {style.stroke-dash: 3}``.</span>
 
-<span class="sd">        Returns: (source, target, label, edge_type) or None</span>
+<span class="sd">        Returns: (source, target, label, edge_type, is_chain) or None, where is_chain</span>
+<span class="sd">            says that another link follows (D2 chains them, this parser reads one)</span>
 <span class="sd">        """</span>
-        <span class="c1"># Edge with label: n1 -&gt; n2: "label"</span>
-        <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s1">'(\w+)\s*-&gt;\s*(\w+):\s*"([^"]+)"'</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
-            <span class="k">return</span> <span class="p">(</span>
-                <span class="k">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
-                <span class="k">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
-                <span class="k">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span>
-                <span class="n">EdgeType</span><span class="o">.</span><span class="n">DIRECT</span><span class="p">,</span>
-            <span class="p">)</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="n">_EDGE_PATTERN</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">match</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
 
-        <span class="c1"># Edge with dashed style: n1 -&gt; n2 {style.stroke-dash: 3}</span>
-        <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(\w+)\s*-&gt;\s*(\w+)\s*\{[^}]*stroke-dash[^}]*\}"</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
-            <span class="k">return</span> <span class="p">(</span>
-                <span class="k">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
-                <span class="k">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
-                <span class="kc">None</span><span class="p">,</span>
-                <span class="n">EdgeType</span><span class="o">.</span><span class="n">CONDITIONAL</span><span class="p">,</span>
-            <span class="p">)</span>
+        <span class="n">edge_type</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"-&gt;"</span><span class="p">:</span> <span class="n">EdgeType</span><span class="o">.</span><span class="n">DIRECT</span><span class="p">,</span>
+            <span class="s2">"--"</span><span class="p">:</span> <span class="n">EdgeType</span><span class="o">.</span><span class="n">UNDIRECTED</span><span class="p">,</span>
+            <span class="s2">"&lt;-&gt;"</span><span class="p">:</span> <span class="n">EdgeType</span><span class="o">.</span><span class="n">BIDIRECTIONAL</span><span class="p">,</span>
+        <span class="p">}[</span><span class="n">match</span><span class="p">[</span><span class="s2">"arrow"</span><span class="p">]]</span>
+        <span class="k">if</span> <span class="n">edge_type</span> <span class="o">==</span> <span class="n">EdgeType</span><span class="o">.</span><span class="n">DIRECT</span> <span class="ow">and</span> <span class="s2">"stroke-dash"</span> <span class="ow">in</span> <span class="n">match</span><span class="p">[</span><span class="s2">"rest"</span><span class="p">]:</span>
+            <span class="n">edge_type</span> <span class="o">=</span> <span class="n">EdgeType</span><span class="o">.</span><span class="n">CONDITIONAL</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="n">_text</span><span class="p">(</span><span class="n">match</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]),</span>
+            <span class="n">_text</span><span class="p">(</span><span class="n">match</span><span class="p">[</span><span class="s2">"target"</span><span class="p">]),</span>
+            <span class="n">_text</span><span class="p">(</span><span class="n">match</span><span class="p">[</span><span class="s2">"label"</span><span class="p">])</span> <span class="k">if</span> <span class="n">match</span><span class="p">[</span><span class="s2">"label"</span><span class="p">]</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">edge_type</span><span class="p">,</span>
+            <span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">_ARROW</span><span class="p">,</span> <span class="n">match</span><span class="p">[</span><span class="s2">"rest"</span><span class="p">])),</span>
+        <span class="p">)</span>
 
-        <span class="c1"># Simple edge: n1 -&gt; n2</span>
-        <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(\w+)\s*-&gt;\s*(\w+)"</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
-            <span class="k">return</span> <span class="p">(</span>
-                <span class="k">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
-                <span class="k">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
-                <span class="kc">None</span><span class="p">,</span>
-                <span class="n">EdgeType</span><span class="o">.</span><span class="n">DIRECT</span><span class="p">,</span>
-            <span class="p">)</span>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_lists_fields</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">lines_after</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether the block that ``line`` opens is that of a table or of a class."""</span>
+        <span class="n">depth</span><span class="p">,</span> <span class="n">bars</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">[</span><span class="n">line</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">"{"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="o">*</span><span class="n">lines_after</span><span class="p">]:</span>
+            <span class="n">text_block</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">bars</span> <span class="k">else</span> <span class="n">_TEXT_BLOCK_PATTERN</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+            <span class="k">if</span> <span class="n">text_block</span><span class="p">:</span>
+                <span class="n">bars</span><span class="p">,</span> <span class="n">text</span> <span class="o">=</span> <span class="n">text_block</span><span class="p">[</span><span class="s2">"bars"</span><span class="p">][::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">text_block</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">bars</span><span class="p">:</span>  <span class="c1"># prose, up to the bars</span>
+                <span class="k">if</span> <span class="n">bars</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">text</span><span class="p">,</span> <span class="n">bars</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">],</span> <span class="kc">None</span>
+            <span class="n">shape</span> <span class="o">=</span> <span class="n">_SHAPE_PATTERN</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span> <span class="k">if</span> <span class="n">depth</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">shape</span> <span class="ow">and</span> <span class="n">shape</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="ow">in</span> <span class="n">_SHAPES_WITH_FIELDS</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">True</span>
+            <span class="n">depth</span> <span class="o">+=</span> <span class="n">_depth_change</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+            <span class="k">if</span> <span class="n">depth</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">break</span>
+        <span class="k">return</span> <span class="kc">False</span>
 
-        <span class="c1"># Undirected, optionally labelled: n1 -- n2 or n1 -- n2: "label"</span>
-        <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s1">'(\w+)\s*--\s*(\w+)(?::\s*"([^"]+)")?'</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
-            <span class="k">return</span> <span class="p">(</span>
-                <span class="k">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
-                <span class="k">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
-                <span class="k">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span>
-                <span class="n">EdgeType</span><span class="o">.</span><span class="n">UNDIRECTED</span><span class="p">,</span>
-            <span class="p">)</span>
-
-        <span class="c1"># Bidirectional: n1 &lt;-&gt; n2</span>
-        <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(\w+)\s*&lt;-&gt;\s*(\w+)"</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
-            <span class="k">return</span> <span class="p">(</span>
-                <span class="k">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
-                <span class="k">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
-                <span class="kc">None</span><span class="p">,</span>
-                <span class="n">EdgeType</span><span class="o">.</span><span class="n">BIDIRECTIONAL</span><span class="p">,</span>
-            <span class="p">)</span>
-
-        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_node_type</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shape_match</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">NodeType</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The type of a node, given the match of its shape (if it says one)."""</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="n">shape_match</span> <span class="ow">and</span> <span class="n">shape_match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">SHAPE_TO_TYPE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">PROCESS</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_convert_direction</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d2_direction</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Convert D2 direction to Mermaid direction."""</span>
@@ -609,7 +706,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=0d95f3a7"></script>
+</div><script src="../../../_static/documentation_options.js?v=a4d587c1"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

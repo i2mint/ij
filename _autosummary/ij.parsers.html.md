@@ -69,7 +69,7 @@ Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWa
 
 Warns that a Mermaid line could not be interpreted and was skipped.
 
-### *class* ij.parsers.MermaidParser(, strict=False)
+### *class* ij.parsers.MermaidParser(`*`, strict=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

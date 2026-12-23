@@ -975,7 +975,7 @@ Create sequence diagram from text description.
 >>> diagram = analyzer.from_text_description(text)
 ```
 
-### *class* ij.LLMConverter(api_key=None, model='gpt-4o-mini', temperature=0.3, , max_retries=0)
+### *class* ij.LLMConverter(api_key=None, model='gpt-4o-mini', temperature=0.3, `*`, max_retries=0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1078,7 +1078,7 @@ Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWa
 
 Warns that a Mermaid line could not be interpreted and was skipped.
 
-### *class* ij.MermaidParser(, strict=False)
+### *class* ij.MermaidParser(`*`, strict=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1165,7 +1165,7 @@ Parse Mermaid file to DiagramIR.
 * **Returns:**
   DiagramIR representation
 
-### *class* ij.MermaidRenderer(direction='TD')
+### *class* ij.MermaidRenderer(direction=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
