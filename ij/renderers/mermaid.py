@@ -4,8 +4,10 @@ Converts DiagramIR to Mermaid syntax, following the research recommendation
 to use Mermaid for its GitHub integration and simplicity.
 """
 
-from typing import Dict
+from dataclasses import replace
+from typing import Dict, Optional
 from ..core import DiagramIR, EdgeType, NodeType
+from .._quoting import mermaid_ids, mermaid_text, yaml_text
 
 
 class MermaidRenderer:
@@ -33,11 +35,12 @@ class MermaidRenderer:
         EdgeType.UNDIRECTED: "---",
     }
 
-    def __init__(self, direction: str = "TD"):
+    def __init__(self, direction: Optional[str] = None):
         """Initialize renderer.
 
         Args:
-            direction: Flow direction (TD=top-down, LR=left-right, etc.)
+            direction: Flow direction (TD=top-down, LR=left-right, etc.). By default,
+                the diagram's own (its ``direction`` metadata), else TD.
         """
         self.direction = direction
 
@@ -53,20 +56,24 @@ class MermaidRenderer:
         if not diagram.validate():
             raise ValueError("Invalid diagram structure")
 
-        lines = [f"flowchart {self.direction}"]
+        direction = self.direction or diagram.metadata.get("direction") or "TD"
+        lines = [f"flowchart {direction}"]
 
         # Add title if present
         if "title" in diagram.metadata:
-            lines.insert(0, f"---\ntitle: {diagram.metadata['title']}\n---")
+            title = yaml_text(diagram.metadata["title"])
+            lines.insert(0, f"---\ntitle: {title}\n---")
 
         # Render nodes
+        ids = mermaid_ids(node.id for node in diagram.nodes)
         for node in diagram.nodes:
-            node_def = self._render_node(node)
+            node_def = self._render_node(replace(node, id=ids[node.id]))
             lines.append(f"    {node_def}")
 
         # Render edges
         for edge in diagram.edges:
-            edge_def = self._render_edge(edge)
+            source, target = ids[edge.source], ids[edge.target]
+            edge_def = self._render_edge(replace(edge, source=source, target=target))
             lines.append(f"    {edge_def}")
 
         return "\n".join(lines)
@@ -74,9 +81,7 @@ class MermaidRenderer:
     def _render_node(self, node) -> str:
         """Render a single node to Mermaid syntax."""
         shape_start, shape_end = self.NODE_SHAPES[node.node_type]
-        # Sanitize label for Mermaid
-        label = node.label.replace('"', "'")
-        return f"{node.id}{shape_start}{label}{shape_end}"
+        return f"{node.id}{shape_start}{mermaid_text(node.label)}{shape_end}"
 
     def _render_edge(self, edge) -> str:
         """Render a single edge to Mermaid syntax."""
@@ -84,8 +89,7 @@ class MermaidRenderer:
 
         if edge.label:
             # Edge with label
-            label = edge.label.replace('"', "'")
-            return f"{edge.source} {arrow}|{label}| {edge.target}"
+            return f"{edge.source} {arrow}|{mermaid_text(edge.label)}| {edge.target}"
         else:
             # Simple edge
             return f"{edge.source} {arrow} {edge.target}"

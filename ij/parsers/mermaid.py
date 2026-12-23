@@ -15,6 +15,7 @@ import re
 import warnings
 from typing import Dict, List
 
+from .._quoting import mermaid_label
 from ..core import DiagramIR, Edge, EdgeType, Node, NodeType
 
 
@@ -42,7 +43,7 @@ class MermaidParser:
     """
 
     # Pattern for flowchart declaration ('graph' is Mermaid's legacy synonym)
-    FLOWCHART_PATTERN = re.compile(r"(?:flowchart|graph)\s+(TD|LR|BT|RL)")
+    FLOWCHART_PATTERN = re.compile(r"(?:flowchart|graph)\s+(TD|TB|LR|BT|RL)")
 
     # Pattern for title
     TITLE_PATTERN = re.compile(r"title:\s*(.+)")
@@ -68,10 +69,10 @@ class MermaidParser:
         ("[", "]", NodeType.PROCESS),  # Rectangle: n1[Label]
     ]
 
-    # Pattern for node with shape
+    # Pattern for node with shape. A label in double quotes may hold the closing delimiter
     NODE_PATTERNS = [
         (
-            re.compile(rf"(\w+){re.escape(opening)}(.+?){re.escape(closing)}"),
+            re.compile(rf'(\w+){re.escape(opening)}("[^"]*"|.+?){re.escape(closing)}'),
             node_type,
         )
         for opening, closing, node_type in NODE_SHAPES
@@ -103,7 +104,7 @@ class MermaidParser:
 
     # An edge link: an arrow with an optional `|label|`. Used with re.split, so
     # an edge line becomes [endpoint, arrow, label, endpoint, arrow, label, ...]
-    LINK_PATTERN = re.compile(rf"\s*({_ARROWS})(?:\|([^|]*)\|)?\s*")
+    LINK_PATTERN = re.compile(rf'\s*({_ARROWS})(?:\|("[^"]*"|[^|]*)\|)?\s*')
 
     # Non-canonical link spellings, normalized to the `ARROW|label|` form before
     # parsing. The first is *invalid* Mermaid but a frequent LLM drift (observed
@@ -176,13 +177,16 @@ class MermaidParser:
             # Check for title
             title_match = self.TITLE_PATTERN.match(line)
             if title_match:
-                self.metadata["title"] = title_match.group(1).strip()
+                self.metadata["title"] = self._title_text(title_match.group(1).strip())
                 continue
 
             # Check for flowchart declaration
             flowchart_match = self.FLOWCHART_PATTERN.match(line)
             if flowchart_match:
-                self.metadata["direction"] = flowchart_match.group(1)
+                # TB is the other name of TD: one of them is enough for the renderers
+                self.metadata["direction"] = flowchart_match.group(1).replace(
+                    "TB", "TD"
+                )
                 continue
 
             # Try to parse as edge, then as node
@@ -209,11 +213,13 @@ class MermaidParser:
         Returns:
             True if successfully parsed, False otherwise
         """
-        for pattern, node_type in self.NODE_PATTERNS:
-            match = pattern.search(line)
-            if match:
-                self._add_node(match.group(1), match.group(2), node_type)
-                return True
+        # At the start of the line first: what looks like a node further on may be label text
+        for find in (re.Pattern.match, re.Pattern.search):
+            for pattern, node_type in self.NODE_PATTERNS:
+                match = find(pattern, line)
+                if match:
+                    self._add_node(match.group(1), match.group(2), node_type)
+                    return True
 
         # A bare id on its own line declares a node labelled by its id
         if self.BARE_ID_PATTERN.fullmatch(line):
@@ -222,16 +228,19 @@ class MermaidParser:
 
         return False
 
+    #: Quoted text. An apostrophe only quotes a whole label: in ``[Don't stop]`` it is
+    #: a letter like any other, as is a double quote that never closes.
+    _QUOTED_PATTERN = re.compile(r"\"[^\"]*\"|(?<=[(\[{])'[^']*'(?=[)\]}])")
+
     #: A node label: quoted text, or a bracketed run (one nesting level deep)
     _LABEL_PATTERN = re.compile(
-        r"\"[^\"]*\"|'[^']*'|\[(?:[^\[\]]|\[[^\[\]]*\])*\]"
+        r"[(\[{]'[^']*'[)\]}]|\"[^\"]*\"|\[(?:[^\[\]]|\[[^\[\]]*\])*\]"
         r"|\{[^{}]*\}|\((?:[^()]|\([^()]*\))*\)"
     )
 
-    #: Delimiters that open / close a node label, and the quote characters
+    #: Delimiters that open / close a node label
     _OPENERS = "([{"
     _CLOSERS = ")]}"
-    _QUOTES = "\"'"
 
     def _split_links(self, line: str) -> List[str]:
         """Split a line on link arrows that sit outside node labels.
@@ -247,14 +256,14 @@ class MermaidParser:
         Returns:
             The alternating endpoint / arrow / label parts, as ``re.split`` gives
         """
-        parts, start, i, depth, quote = [], 0, 0, 0, ""
+        parts, start, i, depth = [], 0, 0, 0
         while i < len(line):
             char = line[i]
-            if quote:
-                quote = "" if char == quote else quote
-            elif char in self._QUOTES:
-                quote = char
-            elif char in self._OPENERS:
+            quoted = self._QUOTED_PATTERN.match(line, i)
+            if quoted:
+                i = quoted.end()
+                continue
+            if char in self._OPENERS:
                 depth += 1
             elif char in self._CLOSERS:
                 depth = max(depth - 1, 0)
@@ -297,7 +306,7 @@ class MermaidParser:
                 Edge(
                     source=source,
                     target=target,
-                    label=label.strip() if label else None,
+                    label=mermaid_label(label.strip()) if label else None,
                     edge_type=self.ARROW_TO_EDGE_TYPE.get(arrow, EdgeType.DIRECT),
                 )
             )
@@ -346,6 +355,13 @@ class MermaidParser:
         self._add_node(endpoint, endpoint, NodeType.PROCESS)
         return endpoint
 
+    @staticmethod
+    def _title_text(title: str) -> str:
+        """The text of a title, which may be a quoted YAML string."""
+        if len(title) > 1 and title[0] == title[-1] == '"':
+            return re.sub(r"\\(.)", r"\1", title[1:-1])
+        return title
+
     def _add_node(self, node_id: str, label: str, node_type: NodeType) -> None:
         """Register a node the first time it is seen.
 
@@ -355,6 +371,7 @@ class MermaidParser:
             node_type: Shape-derived node type; a START whose label reads like a
                 terminus (see END_LABEL_WORDS) is recorded as an END
         """
+        label = mermaid_label(label)
         if node_type == NodeType.START and any(
             word in label.lower() for word in self.END_LABEL_WORDS
         ):
