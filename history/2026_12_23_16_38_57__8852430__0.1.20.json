@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 1.3549835681915283,
+  "commit_message": "D2 blocks are read by what they belong to; Mermaid ids are always words\n\n- The children of a labelled container are read; variables, classes, table\n  and class fields, arrowheads and edge styles make no nodes; a text block\n  ends at its first closing bars.\n- An id that Mermaid refuses (\"a b\", \"end\") is written as a word of its own.\n- An empty label and one that starts with a backtick are valid Mermaid.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "8852430050bead198d136fe862aca289f4248f80",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 467,
+      "comment_lines_ratio": 0.05602207293666027,
+      "docs_lines": 1591,
+      "empty_lines": 1676,
+      "empty_lines_ratio": 0.2010556621880998,
+      "files_analyzed": 43,
+      "function_lines": 6768,
+      "function_lines_ratio": 0.8119001919385797,
+      "mean_lines_per_function": 25.636363636363637,
+      "num_classes": 52,
+      "num_functions": 264,
+      "pypi_version": "0.1.20",
+      "total_lines": 8336
+    },
+    "wily": {
+      "cyclomatic_avg": 3.9033333333333333,
+      "files_analyzed": 70,
+      "maintainability_index": 64.16566743091659,
+      "total_loc": 13625
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-23T16:38:39Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/ij/actions/runs/51383910592",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-23T16:38:56.852141Z",
+  "workflow_status": {}
+}
