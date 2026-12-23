@@ -94,7 +94,7 @@ class SimpleTextConverter:
             Inferred NodeType
         """
         # Check for explicit keywords
-        if mentions(text, ["start", "begin", "initialize", "open"]):
+        if mentions(text, ["start", "startup", "begin", "initialize", "open"]):
             return NodeType.START
         elif mentions(text, ["end", "finish", "complete", "close"]):
             return NodeType.END
@@ -102,7 +102,7 @@ class SimpleTextConverter:
             text, ["if", "decide", "check", "verify", "validate"]
         ):
             return NodeType.DECISION
-        elif mentions(text, ["database", "store", "save"]):
+        elif mentions(text, ["database", "datastore", "store", "save"]):
             return NodeType.DATA
 
         # Use position as hint

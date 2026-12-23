@@ -6,7 +6,7 @@ following research recommendations for code-to-diagram generation.
 
 import ast
 from dataclasses import dataclass, field
-from typing import List, NamedTuple, Optional, Sequence
+from typing import List, NamedTuple, Optional, Sequence, Union
 
 from ..core import DiagramIR, Edge, EdgeType, Node, NodeType
 
@@ -93,10 +93,10 @@ class PythonCodeAnalyzer:
             func_def.body, [_OpenEnd(start_node)], diagram, jumps
         )
 
-        # Create end node, where the body and every return lead
-        self._add_step(
-            f"End {func_def.name}", [*ends, *jumps.exits], diagram, NodeType.END
-        )
+        # Create end node, where the body and every return lead (if the function ends)
+        ends = [*ends, *jumps.exits]
+        if ends:
+            self._add_step(f"End {func_def.name}", ends, diagram, NodeType.END)
 
         return diagram
 
@@ -238,13 +238,13 @@ class PythonCodeAnalyzer:
         elif isinstance(stmt, ast.While):
             condition = self._expr_to_string(stmt.test)
             return self._analyze_loop(
-                condition, stmt.body, ends, diagram, jumps, label="Continue"
+                condition, stmt, ends, diagram, jumps, label="Continue"
             )
         elif isinstance(stmt, ast.For):
             target = self._expr_to_string(stmt.target)
             iter_expr = self._expr_to_string(stmt.iter)
             return self._analyze_loop(
-                f"For {target} in {iter_expr}", stmt.body, ends, diagram, jumps
+                f"For {target} in {iter_expr}", stmt, ends, diagram, jumps
             )
 
         node = self._add_step(self._step_label(stmt), ends, diagram)
@@ -275,7 +275,7 @@ class PythonCodeAnalyzer:
     def _analyze_loop(
         self,
         title: str,
-        body: Sequence[ast.stmt],
+        stmt: Union[ast.For, ast.While],
         ends: List[_OpenEnd],
         diagram: DiagramIR,
         jumps: _Jumps,
@@ -286,7 +286,7 @@ class PythonCodeAnalyzer:
         loop_node = self._add_step(title, ends, diagram, NodeType.DECISION)
         loop_jumps = _Jumps(exits=jumps.exits)
         body_ends = self._analyze_block(
-            body, [_OpenEnd(loop_node)], diagram, loop_jumps
+            stmt.body, [_OpenEnd(loop_node)], diagram, loop_jumps
         )
         for end in [*body_ends, *loop_jumps.continues]:
             diagram.add_edge(
@@ -297,7 +297,11 @@ class PythonCodeAnalyzer:
                     label=end.label or label,
                 )
             )
-        return [_OpenEnd(loop_node), *loop_jumps.breaks]
+        test = getattr(stmt, "test", None)
+        is_endless = isinstance(test, ast.Constant) and test.value  # ``while True``
+        finished = [] if is_endless else [_OpenEnd(loop_node)]
+        finished = self._analyze_block(stmt.orelse, finished, diagram, jumps)
+        return [*finished, *loop_jumps.breaks]
 
     def _step_label(self, stmt: ast.stmt) -> str:
         """The label of a statement that is one step of the flow."""

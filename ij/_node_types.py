@@ -24,12 +24,12 @@ def mentions(text: str, words: Iterable[str]) -> bool:
     """Whether ``text`` has one of the ``words``, whole: "Send" does not mention "end".
 
     Regular forms of a word count ("validates", "saving"), as do words joined as in
-    code ("check_user", "checkUser").
+    code ("check_user", "checkUser", "HTTPCheck").
 
     >>> mentions("Send email", ["end"]), mentions("The end", ["end"])
     (False, True)
     >>> mentions("Validating input", ["validate"]), mentions("checkUser", ["check"])
     (True, True)
     """
-    text = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)
+    text = re.sub(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", text)
     return any(_word_pattern(word).search(text) for word in words)

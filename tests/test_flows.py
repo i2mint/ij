@@ -35,6 +35,10 @@ STEPS = [
     ("Validates input", NodeType.DECISION),
     ("check_user", NodeType.DECISION),
     ("checkUser", NodeType.DECISION),
+    ("HTTPCheck", NodeType.DECISION),
+    ("MySQLDatabase", NodeType.DATA),
+    ("Write to datastore", NodeType.DATA),
+    ("Startup", NodeType.START),
     ("Ready?", NodeType.DECISION),
     ("Saving results", NodeType.DATA),
     ("Two databases", NodeType.DATA),
@@ -114,6 +118,12 @@ def test_steps_before_a_decision_are_chained():
         ("good", "Drop it", "No"),
         ("good", "Keep it", "Yes"),
     ]
+
+
+def test_a_condition_that_was_a_step_becomes_the_decision():
+    diagram = _convert("Start -> ok if ok: A, else: B")
+    assert _edges(diagram) == [("Start", "ok", ""), ("ok", "A", "Yes"), ("ok", "B", "No")]
+    assert diagram.nodes[1].node_type == NodeType.DECISION
 
 
 def test_a_branch_may_go_back_to_an_earlier_step():
@@ -232,3 +242,22 @@ def test_a_for_loop_whose_body_returns_is_not_a_loop_back():
     edges = _edges(_flow("for i in x:", "    return i", "a()"))
     assert ("For i in x", "a()", "") in edges
     assert not any(target == "For i in x" and s != "Start f" for s, target, _ in edges)
+
+
+def test_the_else_of_a_loop_is_passed_unless_it_breaks():
+    edges = _edges(
+        _flow("for i in x:", "    if i:", "        break", "else:", "    a()", "b()")
+    )
+    assert ("For i in x", "a()", "") in edges and ("a()", "b()", "") in edges
+    assert ("break", "b()", "") in edges
+    assert ("For i in x", "b()", "") not in edges
+
+
+def test_an_endless_loop_is_left_by_break_and_return_only():
+    edges = _edges(_flow("while True:", "    if a:", "        break", "b()"))
+    assert ("break", "b()", "") in edges and ("True", "b()", "") not in edges
+    diagram = _flow("while True:", "    a()", "b()")
+    assert _labels(diagram) == ["Start f", "True", "a()"]
+    assert _edges(diagram) == [
+        ("Start f", "True", ""), ("True", "a()", ""), ("a()", "True", "Continue")
+    ]  # fmt: skip

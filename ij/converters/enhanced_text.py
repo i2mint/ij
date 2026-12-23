@@ -95,7 +95,8 @@ class EnhancedTextConverter:
 
         previous = self._add_steps_before(before, diagram)
         decision_node = self._add_step(condition, diagram, NodeType.DECISION)
-        if previous:
+        decision_node.node_type = NodeType.DECISION  # it may have been a step before
+        if previous and previous is not decision_node:
             self._link(previous, decision_node, diagram)
         for action, label in ((true_action, "Yes"), (false_action, "No")):
             self._link(decision_node, self._add_step(action, diagram), diagram, label)
@@ -221,7 +222,9 @@ class EnhancedTextConverter:
     def _infer_type(self, text: str, index: int, total: int) -> NodeType:
         """Infer node type from text content."""
         # Check for explicit keywords (order matters)
-        if mentions(text, ["start", "begin", "initialize", "open", "launch"]):
+        if mentions(
+            text, ["start", "startup", "begin", "initialize", "open", "launch"]
+        ):
             return NodeType.START
         elif mentions(text, ["end", "finish", "complete", "close", "done"]):
             return NodeType.END
@@ -229,7 +232,7 @@ class EnhancedTextConverter:
             text, ["if", "decide", "check", "verify", "validate", "whether", "when"]
         ):
             return NodeType.DECISION
-        elif mentions(text, ["database", "store", "save", "persist"]):
+        elif mentions(text, ["database", "datastore", "store", "save", "persist"]):
             return NodeType.DATA
         elif mentions(text, ["subprocess", "subroutine", "call"]):
             return NodeType.SUBPROCESS
