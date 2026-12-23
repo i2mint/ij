@@ -1,10 +1,8 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T17:02:04.501221Z
-commit_sha,486239d34ee2d55d9dd1df822c1e21326d0abb95
-commit_message,"What follows a `while True` that a try, with or match may leave is kept
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+timestamp,2026-12-23T17:02:14.828439Z
+commit_sha,4dedc121e31cf213648ca62a576e9b68628b9367
+commit_message,Merge 486239d34ee2d55d9dd1df822c1e21326d0abb95 into b1a5a98a50800a52d6ba42a76ed874a94aade9fb
 python_version,3.10
 metrics.umpyre_stats.num_functions,272
 metrics.umpyre_stats.num_classes,54
@@ -33,4 +31,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.6579840183258057
+collection_duration_seconds,1.9166069030761719
