@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.7675793170928955,
-  "commit_message": "The else of a loop is read, and `while True` is left only by break or return\n\nAlso: words after an acronym count (HTTPCheck), and a condition that was a\nstep before becomes the decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
-  "commit_sha": "efa6925a29d220948dc84be556010c56efa18210",
+  "collection_duration_seconds": 1.6000912189483643,
+  "commit_message": "Merge efa6925a29d220948dc84be556010c56efa18210 into 55443339dba8dafb0c0212b0d8ec2992b768a372",
+  "commit_sha": "e1a64fa337281e27c53c5b0f80c9209c2ba3daa3",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -41,6 +41,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T16:47:23.920447Z",
+  "timestamp": "2026-12-23T16:47:29.536929Z",
   "workflow_status": {}
 }
