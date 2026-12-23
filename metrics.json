@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.885474681854248,
-  "commit_message": "Labels, ids, directions and D2 shapes survive a round trip\n\n- Mermaid: an apostrophe inside a label no longer hides the edge; labels and\n  titles that need quotes get them, and are read back without; the diagram's\n  own direction is written; TB is read as TD.\n- D2: styles are written beside the shape and dashes after the target; the\n  parser reads unquoted labels, ids that are not plain words, escaped quotes,\n  one-line blocks, and labels on every kind of edge.\n- DOT: ids that are not plain words are quoted.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
-  "commit_sha": "6f4c98d279cc9ac5d2eadf357bdc59e81c77dd1a",
+  "collection_duration_seconds": 1.4201440811157227,
+  "commit_message": "Merge 5fcacbe18d915cda3612c2b376cd2380cfbe5a4d into 55443339dba8dafb0c0212b0d8ec2992b768a372",
+  "commit_sha": "8aba362a1ce1dd8c06fa34df3f703beb427f4c2f",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,36 +11,36 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 460,
-      "comment_lines_ratio": 0.05577109602327837,
-      "docs_lines": 1579,
-      "empty_lines": 1659,
-      "empty_lines_ratio": 0.20113967022308438,
+      "comment_lines": 436,
+      "comment_lines_ratio": 0.05402056746375914,
+      "docs_lines": 1553,
+      "empty_lines": 1605,
+      "empty_lines_ratio": 0.19886011646636104,
       "files_analyzed": 43,
-      "function_lines": 6718,
-      "function_lines_ratio": 0.8145004849660524,
-      "mean_lines_per_function": 25.739463601532567,
-      "num_classes": 52,
-      "num_functions": 261,
+      "function_lines": 6575,
+      "function_lines_ratio": 0.8146450253995787,
+      "mean_lines_per_function": 25.68359375,
+      "num_classes": 54,
+      "num_functions": 256,
       "pypi_version": "0.1.20",
-      "total_lines": 8248
+      "total_lines": 8071
     },
     "wily": {
-      "cyclomatic_avg": 3.8924914675767917,
+      "cyclomatic_avg": 3.8127147766323026,
       "files_analyzed": 70,
-      "maintainability_index": 64.42684719539366,
-      "total_loc": 13418
+      "maintainability_index": 64.89572448725954,
+      "total_loc": 13241
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-11-26T12:55:51Z",
+      "last_success_timestamp": "2026-12-23T16:25:59Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/i2mint/ij/actions/runs/45824185289",
+      "run_url": "https://github.com/i2mint/ij/actions/runs/51381202178",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T16:25:52.965152Z",
+  "timestamp": "2026-12-23T16:28:16.099527Z",
   "workflow_status": {}
 }
