@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.9950892925262451,
-  "commit_message": "Merge 8852430050bead198d136fe862aca289f4248f80 into 55443339dba8dafb0c0212b0d8ec2992b768a372",
-  "commit_sha": "51215b4348d183f4e5329346ebdffea3c8c3ce57",
+  "collection_duration_seconds": 1.4639811515808105,
+  "commit_message": "D2 blocks are read by what they belong to; Mermaid ids are always words\n\n- The children of a labelled container are read; variables, classes, table\n  and class fields, arrowheads and edge styles make no nodes; a text block\n  ends at its first closing bars.\n- An id that Mermaid refuses (\"a b\", \"end\") is written as a word of its own.\n- An empty label and one that starts with a backtick are valid Mermaid.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "8852430050bead198d136fe862aca289f4248f80",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -33,14 +33,14 @@
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-23T16:28:28Z",
+      "last_success_timestamp": "2026-12-23T16:38:39Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/i2mint/ij/actions/runs/51381690176",
+      "run_url": "https://github.com/i2mint/ij/actions/runs/51383910592",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T16:38:32.199150Z",
+  "timestamp": "2026-12-23T16:38:52.664824Z",
   "workflow_status": {}
 }
