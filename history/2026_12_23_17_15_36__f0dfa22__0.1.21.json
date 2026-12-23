@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 1.3023045063018799,
+  "commit_message": "Step types from whole words; branches join, returns end the flow (#25)\n\nSteps get their type from whole words; the branches of a decision join, and return, break and loops are drawn where they lead.",
+  "commit_sha": "f0dfa22a4597b7624218218c3a8cc6d990de3ffc",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 442,
+      "comment_lines_ratio": 0.05295315682281059,
+      "docs_lines": 1607,
+      "empty_lines": 1668,
+      "empty_lines_ratio": 0.19983227506888704,
+      "files_analyzed": 44,
+      "function_lines": 6722,
+      "function_lines_ratio": 0.8053192763867257,
+      "mean_lines_per_function": 24.71323529411765,
+      "num_classes": 54,
+      "num_functions": 272,
+      "pypi_version": "0.1.21",
+      "total_lines": 8347
+    },
+    "wily": {
+      "cyclomatic_avg": 3.784711388455538,
+      "files_analyzed": 72,
+      "maintainability_index": 64.05659280717089,
+      "total_loc": 13986
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-23T17:02:50Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/ij/actions/runs/51389071234",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-23T17:15:35.809169Z",
+  "workflow_status": {}
+}
