@@ -48,7 +48,7 @@ _TEXT_BLOCK_PATTERN = re.compile(
 )
 
 # A string starts where a value or an id does: the apostrophe of ``Bob's`` is a letter
-_STRING_TOKEN = re.compile(rf"(^|[:;.{{>-])\s*(?:{_STRING})")
+_STRING_TOKEN = re.compile(rf"(^|[:;.{{(\[>-])\s*(?:{_STRING})")
 
 # What a line opens a block for, when it is not a node with a label
 _BLOCK_KEY_PATTERN = re.compile(rf"(?P<id>{_ID})\s*(?::\s*)?\{{")
@@ -300,8 +300,15 @@ class D2Parser:
     @staticmethod
     def _lists_fields(line: str, lines_after: List[str]) -> bool:
         """Whether the block that ``line`` opens is that of a table or of a class."""
-        depth = 1
+        depth, bars = 1, None
         for text in [line.rsplit("{", 1)[-1], *lines_after]:
+            text_block = None if bars else _TEXT_BLOCK_PATTERN.fullmatch(text.strip())
+            if text_block:
+                bars, text = text_block["bars"][::-1], text_block["text"]
+            if bars:  # prose, up to the bars
+                if bars not in text:
+                    continue
+                text, bars = text.split(bars, 1)[1], None
             shape = _SHAPE_PATTERN.match(text.strip()) if depth == 1 else None
             if shape and shape.group(1) in _SHAPES_WITH_FIELDS:
                 return True

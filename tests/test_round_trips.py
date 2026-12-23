@@ -324,6 +324,19 @@ def test_d2_fields_are_not_nodes_wherever_the_shape_is(shape, header, block):
     assert edges == [("a", "b", None)]
 
 
+@pytest.mark.parametrize("prose", ["shape: class", "shape: sql_table", "}", "{"])
+def test_d2_prose_does_not_make_a_container_a_table(prose):
+    text = f'net: Net {{\n  note: |md\n  {prose}\n  |\n  a: "A"\n  b: "B"\n  a -> b\n}}'
+    nodes, edges = _d2(text)
+    nodes.pop("note", None)
+    assert nodes == {"net": ("Net", "process"), **AB}
+    assert edges == [("a", "b", None)]
+
+
+def test_d2_a_brace_in_the_name_of_an_edge_is_text():
+    assert _d2('("a{" -> b)[0].style.stroke: red\na: "A"\nb: "B"')[0] == AB
+
+
 def test_d2_the_shape_of_a_child_is_not_that_of_its_container():
     text = 'net: Net {\n  t: T {shape: class}\n  a: "A"\n  a -> t\n}'
     assert list(_d2(text)[0]) == ["net", "t", "a"]
