@@ -6,6 +6,7 @@ language with excellent aesthetics and bidirectional editing support.
 
 from typing import Dict
 from ..core import DiagramIR, EdgeType, NodeType
+from .._quoting import d2_id, quoted
 
 
 class D2Renderer:
@@ -87,23 +88,24 @@ class D2Renderer:
 
     def _render_node(self, node) -> str:
         """Render a single node to D2 syntax."""
-        # Sanitize label for D2
-        label = node.label.replace('"', '\\"')
-
         # Get shape
         shape = self.NODE_SHAPES.get(node.node_type, "rectangle")
 
         # Style start/end nodes differently
         if node.node_type in [NodeType.START, NodeType.END]:
-            style = " {style.fill: '#90EE90'; style.stroke: '#228B22'}"
+            fill, stroke = "#90EE90", "#228B22"
         elif node.node_type == NodeType.DECISION:
-            style = " {style.fill: '#FFE4B5'; style.stroke: '#FF8C00'}"
+            fill, stroke = "#FFE4B5", "#FF8C00"
         elif node.node_type == NodeType.DATA:
-            style = " {style.fill: '#B0E0E6'; style.stroke: '#4682B4'}"
+            fill, stroke = "#B0E0E6", "#4682B4"
         else:
-            style = ""
+            fill = stroke = None
 
-        return f'{node.id}: "{label}" {{\n  shape: {shape}{style}\n}}'
+        properties = [f"shape: {shape}"]
+        if fill:
+            properties += [f"style.fill: '{fill}'", f"style.stroke: '{stroke}'"]
+        body = "".join(f"  {line}\n" for line in properties)
+        return f"{d2_id(node.id)}: {quoted(node.label)} {{\n{body}}}"
 
     def _render_edge(self, edge) -> str:
         """Render a single edge to D2 syntax."""
@@ -112,21 +114,14 @@ class D2Renderer:
             arrow = "<->"
         elif edge.edge_type == EdgeType.UNDIRECTED:
             arrow = "--"
-        elif edge.edge_type == EdgeType.CONDITIONAL:
-            arrow = "->  {style.stroke-dash: 3}"
         else:
             arrow = "->"
 
-        if edge.label:
-            # Edge with label
-            label = edge.label.replace('"', '\\"')
-            return f'{edge.source} {arrow} {edge.target}: "{label}"'
-        else:
-            # Simple edge
-            if edge.edge_type == EdgeType.CONDITIONAL:
-                return f"{edge.source} -> {edge.target} {{style.stroke-dash: 3}}"
-            else:
-                return f"{edge.source} {arrow} {edge.target}"
+        source, target = d2_id(edge.source), d2_id(edge.target)
+        label = f": {quoted(edge.label)}" if edge.label else ""
+        is_dashed = edge.edge_type == EdgeType.CONDITIONAL
+        style = " {style.stroke-dash: 3}" if is_dashed else ""
+        return f"{source} {arrow} {target}{label}{style}"
 
     def render_to_file(self, diagram: DiagramIR, filename: str) -> None:
         """Render diagram and save to file.

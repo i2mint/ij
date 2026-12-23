@@ -6,6 +6,7 @@ visualization language.
 
 from typing import Dict
 from ..core import DiagramIR, EdgeType, NodeType
+from .._quoting import dot_id, quoted
 
 
 class GraphvizRenderer:
@@ -58,8 +59,7 @@ class GraphvizRenderer:
 
         # Add title as label if present
         if "title" in diagram.metadata:
-            title = diagram.metadata["title"].replace('"', '\\"')
-            lines.append(f'  label="{title}";')
+            lines.append(f"  label={quoted(diagram.metadata['title'])};")
             lines.append('  labelloc="t";')
 
         # Adjust rankdir based on direction
@@ -98,9 +98,6 @@ class GraphvizRenderer:
 
     def _render_node(self, node) -> str:
         """Render a single node to DOT syntax."""
-        # Sanitize label for DOT
-        label = node.label.replace('"', '\\"')
-
         # Get shape and style
         shape = self.NODE_SHAPES.get(node.node_type, "box")
 
@@ -116,7 +113,8 @@ class GraphvizRenderer:
         else:
             style = "style=filled, fillcolor=lightgray"
 
-        return f'{node.id} [label="{label}", shape={shape}, {style}];'
+        label = quoted(node.label)
+        return f"{dot_id(node.id)} [label={label}, shape={shape}, {style}];"
 
     def _render_edge(self, edge, edge_op: str) -> str:
         """Render a single edge to DOT syntax."""
@@ -130,19 +128,10 @@ class GraphvizRenderer:
         else:
             edge_attrs = ""
 
-        if edge.label:
-            # Edge with label
-            label = edge.label.replace('"', '\\"')
-            if edge_attrs:
-                return f'{edge.source} {edge_op} {edge.target} [label="{label}", {edge_attrs}];'
-            else:
-                return f'{edge.source} {edge_op} {edge.target} [label="{label}"];'
-        else:
-            # Simple edge
-            if edge_attrs:
-                return f"{edge.source} {edge_op} {edge.target} [{edge_attrs}];"
-            else:
-                return f"{edge.source} {edge_op} {edge.target};"
+        source, target = dot_id(edge.source), dot_id(edge.target)
+        label = f"label={quoted(edge.label)}" if edge.label else ""
+        attrs = ", ".join(filter(None, [label, edge_attrs]))
+        return f"{source} {edge_op} {target}{f' [{attrs}]' if attrs else ''};"
 
     def render_to_file(self, diagram: DiagramIR, filename: str) -> None:
         """Render diagram and save to file.
