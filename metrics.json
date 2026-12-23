@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.9166069030761719,
-  "commit_message": "Merge 486239d34ee2d55d9dd1df822c1e21326d0abb95 into b1a5a98a50800a52d6ba42a76ed874a94aade9fb",
-  "commit_sha": "4dedc121e31cf213648ca62a576e9b68628b9367",
+  "collection_duration_seconds": 1.300419569015503,
+  "commit_message": "Step types from whole words; branches join, returns end the flow (#25)\n\nSteps get their type from whole words; the branches of a decision join, and return, break and loops are drawn where they lead.",
+  "commit_sha": "f0dfa22a4597b7624218218c3a8cc6d990de3ffc",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -22,7 +22,7 @@
       "mean_lines_per_function": 24.71323529411765,
       "num_classes": 54,
       "num_functions": 272,
-      "pypi_version": "0.1.20",
+      "pypi_version": "0.1.21",
       "total_lines": 8347
     },
     "wily": {
@@ -33,14 +33,14 @@
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-23T16:57:47Z",
+      "last_success_timestamp": "2026-12-23T17:02:50Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/i2mint/ij/actions/runs/51387926528",
+      "run_url": "https://github.com/i2mint/ij/actions/runs/51389071234",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T17:02:14.828439Z",
+  "timestamp": "2026-12-23T17:15:32.161539Z",
   "workflow_status": {}
 }
