@@ -1,6 +1,6 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T17:00:21.987038Z
+timestamp,2026-12-23T17:00:26.913040Z
 commit_sha,b1a5a98a50800a52d6ba42a76ed874a94aade9fb
 commit_message,"Labels, ids, directions and D2 shapes survive a round trip (#24)
 
@@ -33,4 +33,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.9020321369171143
+collection_duration_seconds,1.9685301780700684
