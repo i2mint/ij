@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 1.2075579166412354,
+  "collection_duration_seconds": 1.4910635948181152,
   "commit_message": "PlantUML: ids in any case, blank labels, every kind of line end; labels are read back\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
   "commit_sha": "b2a29741bf90149d230812020ffc65166f9ef279",
   "metrics": {
@@ -33,14 +33,14 @@
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-28T10:16:07Z",
+      "last_success_timestamp": "2026-12-28T10:22:06Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/i2mint/ij/actions/runs/52273837833",
+      "run_url": "https://github.com/i2mint/ij/actions/runs/52274777704",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-28T10:22:04.277173Z",
+  "timestamp": "2026-12-28T10:22:11.907543Z",
   "workflow_status": {}
 }
