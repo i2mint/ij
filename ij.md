@@ -1,4 +1,4 @@
-> built 2026-12-28 10:21 UTC from b040474 (master) · ij 0.1.23. Details: build_info.json
+> built 2026-12-28 10:28 UTC from f479f92 (master) · ij 0.1.24. Details: build_info.json
 
 # index.html.md
 
@@ -385,44 +385,44 @@ natural language, visual diagrams, and code.
 
 ### Classes
 
-| [`DiagramIR`](_autosummary/ij.html.md#ij.DiagramIR)([nodes, edges, metadata])               | Intermediate Representation for diagrams.                                    |
-|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| [`Node`](_autosummary/ij.html.md#ij.Node)(id, label[, node_type, metadata])            | Represents a node in the diagram IR.                                         |
-| [`Edge`](_autosummary/ij.html.md#ij.Edge)(source, target[, label, edge_type, ...])     | Represents an edge in the diagram IR.                                        |
-| [`NodeType`](_autosummary/ij.html.md#ij.NodeType)(\*values)                                | Types of nodes in a diagram.                                                 |
-| [`EdgeType`](_autosummary/ij.html.md#ij.EdgeType)(\*values)                                | Types of edges connecting nodes.                                             |
-| [`SimpleTextConverter`](_autosummary/ij.html.md#ij.SimpleTextConverter)()                             | Simple rule-based text to diagram converter.                                 |
-| [`EnhancedTextConverter`](_autosummary/ij.html.md#ij.EnhancedTextConverter)()                           | Enhanced text-to-diagram converter with NLP capabilities.                    |
-| [`MermaidRenderer`](_autosummary/ij.html.md#ij.MermaidRenderer)([direction])                      | Renders DiagramIR to Mermaid syntax.                                         |
-| [`PlantUMLRenderer`](_autosummary/ij.html.md#ij.PlantUMLRenderer)([use_skinparam])                 | Renders DiagramIR to PlantUML activity diagram syntax.                       |
-| [`D2Renderer`](_autosummary/ij.html.md#ij.D2Renderer)([layout])                              | Renders DiagramIR to D2 syntax.                                              |
-| [`GraphvizRenderer`](_autosummary/ij.html.md#ij.GraphvizRenderer)([layout, graph_type])            | Renders DiagramIR to Graphviz DOT syntax.                                    |
-| [`SequenceDiagramRenderer`](_autosummary/ij.html.md#ij.SequenceDiagramRenderer)()                         | Render DiagramIR as Mermaid sequence diagram.                                |
-| [`InteractionAnalyzer`](_autosummary/ij.html.md#ij.InteractionAnalyzer)()                             | Analyze code or text to identify interaction patterns for sequence diagrams. |
-| [`MermaidParser`](_autosummary/ij.html.md#ij.MermaidParser)(\*[, strict])                       | Parses Mermaid flowchart syntax to DiagramIR.                                |
-| [`D2Parser`](_autosummary/ij.html.md#ij.D2Parser)()                                        | Parse D2 syntax to DiagramIR.                                                |
-| [`GraphOperations`](_autosummary/ij.html.md#ij.GraphOperations)()                                 | Graph manipulation and analysis using NetworkX.                              |
-| [`PythonCodeAnalyzer`](_autosummary/ij.html.md#ij.PythonCodeAnalyzer)()                              | Analyze Python code to generate diagrams.                                    |
-| [`DiagramTransforms`](_autosummary/ij.html.md#ij.DiagramTransforms)()                               | Transform and optimize diagram structures.                                   |
-| [`DiagramValidator`](_autosummary/ij.html.md#ij.DiagramValidator)()                                | Validate diagrams against various rules.                                     |
-| [`DiagramLinter`](_autosummary/ij.html.md#ij.DiagramLinter)()                                   | Lint diagrams for style and best practices.                                  |
-| [`ValidationResult`](_autosummary/ij.html.md#ij.ValidationResult)(is_valid, issues)                | Result of diagram validation.                                                |
-| [`DiagramDiff`](_autosummary/ij.html.md#ij.DiagramDiff)()                                     | Compare and diff diagrams.                                                   |
-| [`DiagramHistory`](_autosummary/ij.html.md#ij.DiagramHistory)()                                  | Track diagram history and changes over time.                                 |
-| [`ERDiagram`](_autosummary/ij.html.md#ij.ERDiagram)([title])                                | Entity-Relationship Diagram.                                                 |
-| [`Entity`](_autosummary/ij.html.md#ij.Entity)(name[, fields, metadata])                  | An entity in an ERD.                                                         |
-| [`Field`](_autosummary/ij.html.md#ij.Field)(name, type[, primary_key, ...])             | A field in an entity.                                                        |
-| [`Cardinality`](_autosummary/ij.html.md#ij.Cardinality)(\*values)                             | Relationship cardinality.                                                    |
-| [`StateMachine`](_autosummary/ij.html.md#ij.StateMachine)([name, initial_state])               | Finite State Machine diagram.                                                |
-| [`State`](_autosummary/ij.html.md#ij.State)(name[, state_type, on_enter, on_exit, ...]) | A state in a state machine.                                                  |
-| [`ImageExporter`](_autosummary/ij.html.md#ij.ImageExporter)([format, engine])                   | Export diagrams to image formats.                                            |
-| [`LayoutEngine`](_autosummary/ij.html.md#ij.LayoutEngine)([algorithm])                         | Apply layout algorithms to diagrams.                                         |
-| [`ForceDirectedLayout`](_autosummary/ij.html.md#ij.ForceDirectedLayout)([iterations, ...])            | Force-directed layout using Fruchterman-Reingold algorithm.                  |
-| [`HierarchicalLayout`](_autosummary/ij.html.md#ij.HierarchicalLayout)([direction, ...])              | Hierarchical layout using Sugiyama algorithm.                                |
-| [`PluginManager`](_autosummary/ij.html.md#ij.PluginManager)()                                   | Manage and execute plugins.                                                  |
-| [`ViewerServer`](_autosummary/ij.html.md#ij.ViewerServer)([port, theme])                       | Interactive web server for diagram viewing.                                  |
-| [`LLMConverter`](_autosummary/ij.html.md#ij.LLMConverter)([api_key, model, temperature, ...])  | AI-powered text to diagram converter using LLMs.                             |
-| [`TypeScriptAnalyzer`](_autosummary/ij.html.md#ij.TypeScriptAnalyzer)()                              | Analyze TypeScript/JavaScript code to create diagrams.                       |
+| [`DiagramIR`](_autosummary/ij.html.md#ij.DiagramIR)([nodes, edges, metadata])               | Intermediate Representation for diagrams.                                          |
+|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| [`Node`](_autosummary/ij.html.md#ij.Node)(id, label[, node_type, metadata])            | Represents a node in the diagram IR.                                               |
+| [`Edge`](_autosummary/ij.html.md#ij.Edge)(source, target[, label, edge_type, ...])     | Represents an edge in the diagram IR.                                              |
+| [`NodeType`](_autosummary/ij.html.md#ij.NodeType)(\*values)                                | Types of nodes in a diagram.                                                       |
+| [`EdgeType`](_autosummary/ij.html.md#ij.EdgeType)(\*values)                                | Types of edges connecting nodes.                                                   |
+| [`SimpleTextConverter`](_autosummary/ij.html.md#ij.SimpleTextConverter)()                             | Simple rule-based text to diagram converter.                                       |
+| [`EnhancedTextConverter`](_autosummary/ij.html.md#ij.EnhancedTextConverter)()                           | Enhanced text-to-diagram converter with NLP capabilities.                          |
+| [`MermaidRenderer`](_autosummary/ij.html.md#ij.MermaidRenderer)([direction])                      | Renders DiagramIR to Mermaid syntax.                                               |
+| [`PlantUMLRenderer`](_autosummary/ij.html.md#ij.PlantUMLRenderer)([use_skinparam])                 | Renders DiagramIR to PlantUML syntax: an activity diagram, or elements and arrows. |
+| [`D2Renderer`](_autosummary/ij.html.md#ij.D2Renderer)([layout])                              | Renders DiagramIR to D2 syntax.                                                    |
+| [`GraphvizRenderer`](_autosummary/ij.html.md#ij.GraphvizRenderer)([layout, graph_type])            | Renders DiagramIR to Graphviz DOT syntax.                                          |
+| [`SequenceDiagramRenderer`](_autosummary/ij.html.md#ij.SequenceDiagramRenderer)()                         | Render DiagramIR as Mermaid sequence diagram.                                      |
+| [`InteractionAnalyzer`](_autosummary/ij.html.md#ij.InteractionAnalyzer)()                             | Analyze code or text to identify interaction patterns for sequence diagrams.       |
+| [`MermaidParser`](_autosummary/ij.html.md#ij.MermaidParser)(\*[, strict])                       | Parses Mermaid flowchart syntax to DiagramIR.                                      |
+| [`D2Parser`](_autosummary/ij.html.md#ij.D2Parser)()                                        | Parse D2 syntax to DiagramIR.                                                      |
+| [`GraphOperations`](_autosummary/ij.html.md#ij.GraphOperations)()                                 | Graph manipulation and analysis using NetworkX.                                    |
+| [`PythonCodeAnalyzer`](_autosummary/ij.html.md#ij.PythonCodeAnalyzer)()                              | Analyze Python code to generate diagrams.                                          |
+| [`DiagramTransforms`](_autosummary/ij.html.md#ij.DiagramTransforms)()                               | Transform and optimize diagram structures.                                         |
+| [`DiagramValidator`](_autosummary/ij.html.md#ij.DiagramValidator)()                                | Validate diagrams against various rules.                                           |
+| [`DiagramLinter`](_autosummary/ij.html.md#ij.DiagramLinter)()                                   | Lint diagrams for style and best practices.                                        |
+| [`ValidationResult`](_autosummary/ij.html.md#ij.ValidationResult)(is_valid, issues)                | Result of diagram validation.                                                      |
+| [`DiagramDiff`](_autosummary/ij.html.md#ij.DiagramDiff)()                                     | Compare and diff diagrams.                                                         |
+| [`DiagramHistory`](_autosummary/ij.html.md#ij.DiagramHistory)()                                  | Track diagram history and changes over time.                                       |
+| [`ERDiagram`](_autosummary/ij.html.md#ij.ERDiagram)([title])                                | Entity-Relationship Diagram.                                                       |
+| [`Entity`](_autosummary/ij.html.md#ij.Entity)(name[, fields, metadata])                  | An entity in an ERD.                                                               |
+| [`Field`](_autosummary/ij.html.md#ij.Field)(name, type[, primary_key, ...])             | A field in an entity.                                                              |
+| [`Cardinality`](_autosummary/ij.html.md#ij.Cardinality)(\*values)                             | Relationship cardinality.                                                          |
+| [`StateMachine`](_autosummary/ij.html.md#ij.StateMachine)([name, initial_state])               | Finite State Machine diagram.                                                      |
+| [`State`](_autosummary/ij.html.md#ij.State)(name[, state_type, on_enter, on_exit, ...]) | A state in a state machine.                                                        |
+| [`ImageExporter`](_autosummary/ij.html.md#ij.ImageExporter)([format, engine])                   | Export diagrams to image formats.                                                  |
+| [`LayoutEngine`](_autosummary/ij.html.md#ij.LayoutEngine)([algorithm])                         | Apply layout algorithms to diagrams.                                               |
+| [`ForceDirectedLayout`](_autosummary/ij.html.md#ij.ForceDirectedLayout)([iterations, ...])            | Force-directed layout using Fruchterman-Reingold algorithm.                        |
+| [`HierarchicalLayout`](_autosummary/ij.html.md#ij.HierarchicalLayout)([direction, ...])              | Hierarchical layout using Sugiyama algorithm.                                      |
+| [`PluginManager`](_autosummary/ij.html.md#ij.PluginManager)()                                   | Manage and execute plugins.                                                        |
+| [`ViewerServer`](_autosummary/ij.html.md#ij.ViewerServer)([port, theme])                       | Interactive web server for diagram viewing.                                        |
+| [`LLMConverter`](_autosummary/ij.html.md#ij.LLMConverter)([api_key, model, temperature, ...])  | AI-powered text to diagram converter using LLMs.                                   |
+| [`TypeScriptAnalyzer`](_autosummary/ij.html.md#ij.TypeScriptAnalyzer)()                              | Analyze TypeScript/JavaScript code to create diagrams.                             |
 
 ### Exceptions
 
@@ -1607,10 +1607,28 @@ Types of nodes in a diagram.
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Renders DiagramIR to PlantUML activity diagram syntax.
+Renders DiagramIR to PlantUML syntax: an activity diagram, or elements and arrows.
 
 PlantUML is the enterprise standard for comprehensive UML diagrams
 with support for 25+ diagram types.
+
+```pycon
+>>> from ij.core import DiagramIR, Edge, Node
+>>> nodes = [Node(id="a", label="A"), Node(id="b", label="B")]
+>>> render = PlantUMLRenderer(use_skinparam=False).render
+>>> print(render(DiagramIR(nodes=nodes, edges=[Edge("a", "b")])))
+@startuml
+:A;
+:B;
+@enduml
+>>> print(render(DiagramIR(nodes=nodes, edges=[Edge("a", "b", label="yes")])))
+@startuml
+top to bottom direction
+rectangle "A" as a
+rectangle "B" as b
+a --> b : yes
+@enduml
+```
 
 #### render(diagram)
 
@@ -5514,13 +5532,13 @@ Diagram renderers for various formats.
 
 ### Classes
 
-| [`MermaidRenderer`](_autosummary/ij.renderers.html.md#ij.renderers.MermaidRenderer)([direction])           | Renders DiagramIR to Mermaid syntax.                                         |
-|-----------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| [`PlantUMLRenderer`](_autosummary/ij.renderers.html.md#ij.renderers.PlantUMLRenderer)([use_skinparam])      | Renders DiagramIR to PlantUML activity diagram syntax.                       |
-| [`D2Renderer`](_autosummary/ij.renderers.html.md#ij.renderers.D2Renderer)([layout])                   | Renders DiagramIR to D2 syntax.                                              |
-| [`GraphvizRenderer`](_autosummary/ij.renderers.html.md#ij.renderers.GraphvizRenderer)([layout, graph_type]) | Renders DiagramIR to Graphviz DOT syntax.                                    |
-| [`SequenceDiagramRenderer`](_autosummary/ij.renderers.html.md#ij.renderers.SequenceDiagramRenderer)()              | Render DiagramIR as Mermaid sequence diagram.                                |
-| [`InteractionAnalyzer`](_autosummary/ij.renderers.html.md#ij.renderers.InteractionAnalyzer)()                  | Analyze code or text to identify interaction patterns for sequence diagrams. |
+| [`MermaidRenderer`](_autosummary/ij.renderers.html.md#ij.renderers.MermaidRenderer)([direction])           | Renders DiagramIR to Mermaid syntax.                                               |
+|-----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| [`PlantUMLRenderer`](_autosummary/ij.renderers.html.md#ij.renderers.PlantUMLRenderer)([use_skinparam])      | Renders DiagramIR to PlantUML syntax: an activity diagram, or elements and arrows. |
+| [`D2Renderer`](_autosummary/ij.renderers.html.md#ij.renderers.D2Renderer)([layout])                   | Renders DiagramIR to D2 syntax.                                                    |
+| [`GraphvizRenderer`](_autosummary/ij.renderers.html.md#ij.renderers.GraphvizRenderer)([layout, graph_type]) | Renders DiagramIR to Graphviz DOT syntax.                                          |
+| [`SequenceDiagramRenderer`](_autosummary/ij.renderers.html.md#ij.renderers.SequenceDiagramRenderer)()              | Render DiagramIR as Mermaid sequence diagram.                                      |
+| [`InteractionAnalyzer`](_autosummary/ij.renderers.html.md#ij.renderers.InteractionAnalyzer)()                  | Analyze code or text to identify interaction patterns for sequence diagrams.       |
 
 ### *class* ij.renderers.D2Renderer(layout='dagre')
 
@@ -5675,10 +5693,28 @@ Render diagram and save to file.
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Renders DiagramIR to PlantUML activity diagram syntax.
+Renders DiagramIR to PlantUML syntax: an activity diagram, or elements and arrows.
 
 PlantUML is the enterprise standard for comprehensive UML diagrams
 with support for 25+ diagram types.
+
+```pycon
+>>> from ij.core import DiagramIR, Edge, Node
+>>> nodes = [Node(id="a", label="A"), Node(id="b", label="B")]
+>>> render = PlantUMLRenderer(use_skinparam=False).render
+>>> print(render(DiagramIR(nodes=nodes, edges=[Edge("a", "b")])))
+@startuml
+:A;
+:B;
+@enduml
+>>> print(render(DiagramIR(nodes=nodes, edges=[Edge("a", "b", label="yes")])))
+@startuml
+top to bottom direction
+rectangle "A" as a
+rectangle "B" as b
+a --> b : yes
+@enduml
+```
 
 #### render(diagram)
 
@@ -5943,22 +5979,42 @@ Render diagram and save to file.
 
 PlantUML diagram renderer.
 
-Converts DiagramIR to PlantUML syntax, supporting activity diagrams
-which are ideal for process flows.
+A plain sequence of steps is written as an activity diagram (`start`, `:step;`,
+`stop`). That syntax has no free edges, so any other diagram (branches, labels on the
+edges, cycles, several starts) is written with elements and arrows (`a --> b : yes`),
+which hold every node and edge.
 
 ### Classes
 
-| [`PlantUMLRenderer`](_autosummary/ij.renderers.plantuml.html.md#ij.renderers.plantuml.PlantUMLRenderer)([use_skinparam])   | Renders DiagramIR to PlantUML activity diagram syntax.   |
-|--------------------------------------------------------------------------------------|----------------------------------------------------------|
+| [`PlantUMLRenderer`](_autosummary/ij.renderers.plantuml.html.md#ij.renderers.plantuml.PlantUMLRenderer)([use_skinparam])   | Renders DiagramIR to PlantUML syntax: an activity diagram, or elements and arrows.   |
+|--------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
 
 ### *class* ij.renderers.plantuml.PlantUMLRenderer(use_skinparam=True)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Renders DiagramIR to PlantUML activity diagram syntax.
+Renders DiagramIR to PlantUML syntax: an activity diagram, or elements and arrows.
 
 PlantUML is the enterprise standard for comprehensive UML diagrams
 with support for 25+ diagram types.
+
+```pycon
+>>> from ij.core import DiagramIR, Edge, Node
+>>> nodes = [Node(id="a", label="A"), Node(id="b", label="B")]
+>>> render = PlantUMLRenderer(use_skinparam=False).render
+>>> print(render(DiagramIR(nodes=nodes, edges=[Edge("a", "b")])))
+@startuml
+:A;
+:B;
+@enduml
+>>> print(render(DiagramIR(nodes=nodes, edges=[Edge("a", "b", label="yes")])))
+@startuml
+top to bottom direction
+rectangle "A" as a
+rectangle "B" as b
+a --> b : yes
+@enduml
+```
 
 #### render(diagram)
 
@@ -6605,7 +6661,7 @@ Quickly serve a diagram in browser.
 
 # About this build
 
-This documentation was built on **2026-12-28 10:21 UTC** from commit b040474 on branch master, for **ij 0.1.23** (from pyproject.toml).
+This documentation was built on **2026-12-28 10:28 UTC** from commit f479f92 on branch master, for **ij 0.1.24** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -6614,9 +6670,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | b040474d9224770601b9320a33d278278725ab43 |
+| Commit              | f479f9209b56c95488208cb31cbf904e83552818 |
 | Branch              | master                                   |
-| Tags at this commit | 0.1.23                                   |
+| Tags at this commit | 0.1.24                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/ij             |
 
@@ -6625,9 +6681,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/ij                                                                     |
-| Run          | 52274578432                                                                   |
+| Run          | 52275724147                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 607e714ab44f1ebb7081de0bb8f7e89b4267c126 (in the history of the built commit) |
+| Event commit | 69383b77573d9bc332baf5ee9cfd8e0bb99a9a35 (in the history of the built commit) |
 
 ## Tools
 
@@ -6652,13 +6708,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.23, the same as the documented version.
+Latest release: 0.1.24, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/ij && cd ij
-git checkout b040474d9224770601b9320a33d278278725ab43
+git checkout f479f9209b56c95488208cb31cbf904e83552818
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -17,44 +17,44 @@ natural language, visual diagrams, and code.
 
 ### Classes
 
-| [`DiagramIR`](#ij.DiagramIR)([nodes, edges, metadata])               | Intermediate Representation for diagrams.                                    |
-|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| [`Node`](#ij.Node)(id, label[, node_type, metadata])            | Represents a node in the diagram IR.                                         |
-| [`Edge`](#ij.Edge)(source, target[, label, edge_type, ...])     | Represents an edge in the diagram IR.                                        |
-| [`NodeType`](#ij.NodeType)(\*values)                                | Types of nodes in a diagram.                                                 |
-| [`EdgeType`](#ij.EdgeType)(\*values)                                | Types of edges connecting nodes.                                             |
-| [`SimpleTextConverter`](#ij.SimpleTextConverter)()                             | Simple rule-based text to diagram converter.                                 |
-| [`EnhancedTextConverter`](#ij.EnhancedTextConverter)()                           | Enhanced text-to-diagram converter with NLP capabilities.                    |
-| [`MermaidRenderer`](#ij.MermaidRenderer)([direction])                      | Renders DiagramIR to Mermaid syntax.                                         |
-| [`PlantUMLRenderer`](#ij.PlantUMLRenderer)([use_skinparam])                 | Renders DiagramIR to PlantUML activity diagram syntax.                       |
-| [`D2Renderer`](#ij.D2Renderer)([layout])                              | Renders DiagramIR to D2 syntax.                                              |
-| [`GraphvizRenderer`](#ij.GraphvizRenderer)([layout, graph_type])            | Renders DiagramIR to Graphviz DOT syntax.                                    |
-| [`SequenceDiagramRenderer`](#ij.SequenceDiagramRenderer)()                         | Render DiagramIR as Mermaid sequence diagram.                                |
-| [`InteractionAnalyzer`](#ij.InteractionAnalyzer)()                             | Analyze code or text to identify interaction patterns for sequence diagrams. |
-| [`MermaidParser`](#ij.MermaidParser)(\*[, strict])                       | Parses Mermaid flowchart syntax to DiagramIR.                                |
-| [`D2Parser`](#ij.D2Parser)()                                        | Parse D2 syntax to DiagramIR.                                                |
-| [`GraphOperations`](#ij.GraphOperations)()                                 | Graph manipulation and analysis using NetworkX.                              |
-| [`PythonCodeAnalyzer`](#ij.PythonCodeAnalyzer)()                              | Analyze Python code to generate diagrams.                                    |
-| [`DiagramTransforms`](#ij.DiagramTransforms)()                               | Transform and optimize diagram structures.                                   |
-| [`DiagramValidator`](#ij.DiagramValidator)()                                | Validate diagrams against various rules.                                     |
-| [`DiagramLinter`](#ij.DiagramLinter)()                                   | Lint diagrams for style and best practices.                                  |
-| [`ValidationResult`](#ij.ValidationResult)(is_valid, issues)                | Result of diagram validation.                                                |
-| [`DiagramDiff`](#ij.DiagramDiff)()                                     | Compare and diff diagrams.                                                   |
-| [`DiagramHistory`](#ij.DiagramHistory)()                                  | Track diagram history and changes over time.                                 |
-| [`ERDiagram`](#ij.ERDiagram)([title])                                | Entity-Relationship Diagram.                                                 |
-| [`Entity`](#ij.Entity)(name[, fields, metadata])                  | An entity in an ERD.                                                         |
-| [`Field`](#ij.Field)(name, type[, primary_key, ...])             | A field in an entity.                                                        |
-| [`Cardinality`](#ij.Cardinality)(\*values)                             | Relationship cardinality.                                                    |
-| [`StateMachine`](#ij.StateMachine)([name, initial_state])               | Finite State Machine diagram.                                                |
-| [`State`](#ij.State)(name[, state_type, on_enter, on_exit, ...]) | A state in a state machine.                                                  |
-| [`ImageExporter`](#ij.ImageExporter)([format, engine])                   | Export diagrams to image formats.                                            |
-| [`LayoutEngine`](#ij.LayoutEngine)([algorithm])                         | Apply layout algorithms to diagrams.                                         |
-| [`ForceDirectedLayout`](#ij.ForceDirectedLayout)([iterations, ...])            | Force-directed layout using Fruchterman-Reingold algorithm.                  |
-| [`HierarchicalLayout`](#ij.HierarchicalLayout)([direction, ...])              | Hierarchical layout using Sugiyama algorithm.                                |
-| [`PluginManager`](#ij.PluginManager)()                                   | Manage and execute plugins.                                                  |
-| [`ViewerServer`](#ij.ViewerServer)([port, theme])                       | Interactive web server for diagram viewing.                                  |
-| [`LLMConverter`](#ij.LLMConverter)([api_key, model, temperature, ...])  | AI-powered text to diagram converter using LLMs.                             |
-| [`TypeScriptAnalyzer`](#ij.TypeScriptAnalyzer)()                              | Analyze TypeScript/JavaScript code to create diagrams.                       |
+| [`DiagramIR`](#ij.DiagramIR)([nodes, edges, metadata])               | Intermediate Representation for diagrams.                                          |
+|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| [`Node`](#ij.Node)(id, label[, node_type, metadata])            | Represents a node in the diagram IR.                                               |
+| [`Edge`](#ij.Edge)(source, target[, label, edge_type, ...])     | Represents an edge in the diagram IR.                                              |
+| [`NodeType`](#ij.NodeType)(\*values)                                | Types of nodes in a diagram.                                                       |
+| [`EdgeType`](#ij.EdgeType)(\*values)                                | Types of edges connecting nodes.                                                   |
+| [`SimpleTextConverter`](#ij.SimpleTextConverter)()                             | Simple rule-based text to diagram converter.                                       |
+| [`EnhancedTextConverter`](#ij.EnhancedTextConverter)()                           | Enhanced text-to-diagram converter with NLP capabilities.                          |
+| [`MermaidRenderer`](#ij.MermaidRenderer)([direction])                      | Renders DiagramIR to Mermaid syntax.                                               |
+| [`PlantUMLRenderer`](#ij.PlantUMLRenderer)([use_skinparam])                 | Renders DiagramIR to PlantUML syntax: an activity diagram, or elements and arrows. |
+| [`D2Renderer`](#ij.D2Renderer)([layout])                              | Renders DiagramIR to D2 syntax.                                                    |
+| [`GraphvizRenderer`](#ij.GraphvizRenderer)([layout, graph_type])            | Renders DiagramIR to Graphviz DOT syntax.                                          |
+| [`SequenceDiagramRenderer`](#ij.SequenceDiagramRenderer)()                         | Render DiagramIR as Mermaid sequence diagram.                                      |
+| [`InteractionAnalyzer`](#ij.InteractionAnalyzer)()                             | Analyze code or text to identify interaction patterns for sequence diagrams.       |
+| [`MermaidParser`](#ij.MermaidParser)(\*[, strict])                       | Parses Mermaid flowchart syntax to DiagramIR.                                      |
+| [`D2Parser`](#ij.D2Parser)()                                        | Parse D2 syntax to DiagramIR.                                                      |
+| [`GraphOperations`](#ij.GraphOperations)()                                 | Graph manipulation and analysis using NetworkX.                                    |
+| [`PythonCodeAnalyzer`](#ij.PythonCodeAnalyzer)()                              | Analyze Python code to generate diagrams.                                          |
+| [`DiagramTransforms`](#ij.DiagramTransforms)()                               | Transform and optimize diagram structures.                                         |
+| [`DiagramValidator`](#ij.DiagramValidator)()                                | Validate diagrams against various rules.                                           |
+| [`DiagramLinter`](#ij.DiagramLinter)()                                   | Lint diagrams for style and best practices.                                        |
+| [`ValidationResult`](#ij.ValidationResult)(is_valid, issues)                | Result of diagram validation.                                                      |
+| [`DiagramDiff`](#ij.DiagramDiff)()                                     | Compare and diff diagrams.                                                         |
+| [`DiagramHistory`](#ij.DiagramHistory)()                                  | Track diagram history and changes over time.                                       |
+| [`ERDiagram`](#ij.ERDiagram)([title])                                | Entity-Relationship Diagram.                                                       |
+| [`Entity`](#ij.Entity)(name[, fields, metadata])                  | An entity in an ERD.                                                               |
+| [`Field`](#ij.Field)(name, type[, primary_key, ...])             | A field in an entity.                                                              |
+| [`Cardinality`](#ij.Cardinality)(\*values)                             | Relationship cardinality.                                                          |
+| [`StateMachine`](#ij.StateMachine)([name, initial_state])               | Finite State Machine diagram.                                                      |
+| [`State`](#ij.State)(name[, state_type, on_enter, on_exit, ...]) | A state in a state machine.                                                        |
+| [`ImageExporter`](#ij.ImageExporter)([format, engine])                   | Export diagrams to image formats.                                                  |
+| [`LayoutEngine`](#ij.LayoutEngine)([algorithm])                         | Apply layout algorithms to diagrams.                                               |
+| [`ForceDirectedLayout`](#ij.ForceDirectedLayout)([iterations, ...])            | Force-directed layout using Fruchterman-Reingold algorithm.                        |
+| [`HierarchicalLayout`](#ij.HierarchicalLayout)([direction, ...])              | Hierarchical layout using Sugiyama algorithm.                                      |
+| [`PluginManager`](#ij.PluginManager)()                                   | Manage and execute plugins.                                                        |
+| [`ViewerServer`](#ij.ViewerServer)([port, theme])                       | Interactive web server for diagram viewing.                                        |
+| [`LLMConverter`](#ij.LLMConverter)([api_key, model, temperature, ...])  | AI-powered text to diagram converter using LLMs.                                   |
+| [`TypeScriptAnalyzer`](#ij.TypeScriptAnalyzer)()                              | Analyze TypeScript/JavaScript code to create diagrams.                             |
 
 ### Exceptions
 
@@ -1239,10 +1239,28 @@ Types of nodes in a diagram.
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Renders DiagramIR to PlantUML activity diagram syntax.
+Renders DiagramIR to PlantUML syntax: an activity diagram, or elements and arrows.
 
 PlantUML is the enterprise standard for comprehensive UML diagrams
 with support for 25+ diagram types.
+
+```pycon
+>>> from ij.core import DiagramIR, Edge, Node
+>>> nodes = [Node(id="a", label="A"), Node(id="b", label="B")]
+>>> render = PlantUMLRenderer(use_skinparam=False).render
+>>> print(render(DiagramIR(nodes=nodes, edges=[Edge("a", "b")])))
+@startuml
+:A;
+:B;
+@enduml
+>>> print(render(DiagramIR(nodes=nodes, edges=[Edge("a", "b", label="yes")])))
+@startuml
+top to bottom direction
+rectangle "A" as a
+rectangle "B" as b
+a --> b : yes
+@enduml
+```
 
 #### render(diagram)
 

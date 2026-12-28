@@ -1,34 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-28T10:21:51Z",
+  "built_at": "2026-12-28T10:28:51Z",
   "package": {
     "name": "ij",
-    "version": "0.1.23",
+    "version": "0.1.24",
     "display_name": "ij",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "b040474d9224770601b9320a33d278278725ab43",
-    "short_commit": "b040474",
+    "commit": "f479f9209b56c95488208cb31cbf904e83552818",
+    "short_commit": "f479f92",
     "branch": "master",
     "tags": [
-      "0.1.23"
+      "0.1.24"
     ],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/ij",
-    "commit_url": "https://github.com/i2mint/ij/commit/b040474d9224770601b9320a33d278278725ab43",
+    "commit_url": "https://github.com/i2mint/ij/commit/f479f9209b56c95488208cb31cbf904e83552818",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/ij",
-    "sha": "607e714ab44f1ebb7081de0bb8f7e89b4267c126",
+    "sha": "69383b77573d9bc332baf5ee9cfd8e0bb99a9a35",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "52274578432",
-    "run_url": "https://github.com/i2mint/ij/actions/runs/52274578432",
+    "run_id": "52275724147",
+    "run_url": "https://github.com/i2mint/ij/actions/runs/52275724147",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -62,11 +62,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.23",
+    "latest": "0.1.24",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/ij && cd ij\ngit checkout b040474d9224770601b9320a33d278278725ab43\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/ij && cd ij\ngit checkout f479f9209b56c95488208cb31cbf904e83552818\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

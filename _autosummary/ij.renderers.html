@@ -319,7 +319,7 @@
 <td><p>Renders DiagramIR to Mermaid syntax.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#ij.renderers.PlantUMLRenderer" title="ij.renderers.PlantUMLRenderer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PlantUMLRenderer</span></code></a>([use_skinparam])</p></td>
-<td><p>Renders DiagramIR to PlantUML activity diagram syntax.</p></td>
+<td><p>Renders DiagramIR to PlantUML syntax: an activity diagram, or elements and arrows.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ij.renderers.D2Renderer" title="ij.renderers.D2Renderer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">D2Renderer</span></code></a>([layout])</p></td>
 <td><p>Renders DiagramIR to D2 syntax.</p></td>
@@ -552,9 +552,26 @@ Structurizr, and many other tools.</p>
 <dt class="sig sig-object py" id="ij.renderers.PlantUMLRenderer">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ij.renderers.</span></span><span class="sig-name descname"><span class="pre">PlantUMLRenderer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">use_skinparam</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ij/renderers/plantuml.html#PlantUMLRenderer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ij.renderers.PlantUMLRenderer" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Renders DiagramIR to PlantUML activity diagram syntax.</p>
+<p>Renders DiagramIR to PlantUML syntax: an activity diagram, or elements and arrows.</p>
 <p>PlantUML is the enterprise standard for comprehensive UML diagrams
 with support for 25+ diagram types.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">ij.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiagramIR</span><span class="p">,</span> <span class="n">Edge</span><span class="p">,</span> <span class="n">Node</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">nodes</span> <span class="o">=</span> <span class="p">[</span><span class="n">Node</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"a"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"A"</span><span class="p">),</span> <span class="n">Node</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"b"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"B"</span><span class="p">)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">render</span> <span class="o">=</span> <span class="n">PlantUMLRenderer</span><span class="p">(</span><span class="n">use_skinparam</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">render</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">render</span><span class="p">(</span><span class="n">DiagramIR</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="n">nodes</span><span class="p">,</span> <span class="n">edges</span><span class="o">=</span><span class="p">[</span><span class="n">Edge</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">)])))</span>
+<span class="go">@startuml</span>
+<span class="go">:A;</span>
+<span class="go">:B;</span>
+<span class="go">@enduml</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">render</span><span class="p">(</span><span class="n">DiagramIR</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="n">nodes</span><span class="p">,</span> <span class="n">edges</span><span class="o">=</span><span class="p">[</span><span class="n">Edge</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"yes"</span><span class="p">)])))</span>
+<span class="go">@startuml</span>
+<span class="go">top to bottom direction</span>
+<span class="go">rectangle "A" as a</span>
+<span class="go">rectangle "B" as b</span>
+<span class="go">a --&gt; b : yes</span>
+<span class="go">@enduml</span>
+</pre></div>
+</div>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
@@ -810,7 +827,7 @@ with support for 25+ diagram types.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=2d24694c"></script>
+</div><script src="../_static/documentation_options.js?v=c50728fc"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

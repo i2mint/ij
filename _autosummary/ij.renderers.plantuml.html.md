@@ -2,22 +2,42 @@
 
 PlantUML diagram renderer.
 
-Converts DiagramIR to PlantUML syntax, supporting activity diagrams
-which are ideal for process flows.
+A plain sequence of steps is written as an activity diagram (`start`, `:step;`,
+`stop`). That syntax has no free edges, so any other diagram (branches, labels on the
+edges, cycles, several starts) is written with elements and arrows (`a --> b : yes`),
+which hold every node and edge.
 
 ### Classes
 
-| [`PlantUMLRenderer`](#ij.renderers.plantuml.PlantUMLRenderer)([use_skinparam])   | Renders DiagramIR to PlantUML activity diagram syntax.   |
-|--------------------------------------------------------------------------------------|----------------------------------------------------------|
+| [`PlantUMLRenderer`](#ij.renderers.plantuml.PlantUMLRenderer)([use_skinparam])   | Renders DiagramIR to PlantUML syntax: an activity diagram, or elements and arrows.   |
+|--------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
 
 ### *class* ij.renderers.plantuml.PlantUMLRenderer(use_skinparam=True)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Renders DiagramIR to PlantUML activity diagram syntax.
+Renders DiagramIR to PlantUML syntax: an activity diagram, or elements and arrows.
 
 PlantUML is the enterprise standard for comprehensive UML diagrams
 with support for 25+ diagram types.
+
+```pycon
+>>> from ij.core import DiagramIR, Edge, Node
+>>> nodes = [Node(id="a", label="A"), Node(id="b", label="B")]
+>>> render = PlantUMLRenderer(use_skinparam=False).render
+>>> print(render(DiagramIR(nodes=nodes, edges=[Edge("a", "b")])))
+@startuml
+:A;
+:B;
+@enduml
+>>> print(render(DiagramIR(nodes=nodes, edges=[Edge("a", "b", label="yes")])))
+@startuml
+top to bottom direction
+rectangle "A" as a
+rectangle "B" as b
+a --> b : yes
+@enduml
+```
 
 #### render(diagram)
 

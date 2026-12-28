@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-28 10:21 UTC** from commit b040474 on branch master, for **ij 0.1.23** (from pyproject.toml).
+This documentation was built on **2026-12-28 10:28 UTC** from commit f479f92 on branch master, for **ij 0.1.24** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,9 +9,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | b040474d9224770601b9320a33d278278725ab43 |
+| Commit              | f479f9209b56c95488208cb31cbf904e83552818 |
 | Branch              | master                                   |
-| Tags at this commit | 0.1.23                                   |
+| Tags at this commit | 0.1.24                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/ij             |
 
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/ij                                                                     |
-| Run          | 52274578432                                                                   |
+| Run          | 52275724147                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 607e714ab44f1ebb7081de0bb8f7e89b4267c126 (in the history of the built commit) |
+| Event commit | 69383b77573d9bc332baf5ee9cfd8e0bb99a9a35 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.23, the same as the documented version.
+Latest release: 0.1.24, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/ij && cd ij
-git checkout b040474d9224770601b9320a33d278278725ab43
+git checkout f479f9209b56c95488208cb31cbf904e83552818
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
