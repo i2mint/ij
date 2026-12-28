@@ -1,6 +1,6 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-28T10:27:54.683204Z
+timestamp,2026-12-28T10:27:56.791204Z
 commit_sha,69383b77573d9bc332baf5ee9cfd8e0bb99a9a35
 commit_message,"PlantUML: every node, edge and label is written (#27) (#29)
 
@@ -35,4 +35,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.9179913997650146
+collection_duration_seconds,1.9796805381774902
