@@ -337,7 +337,7 @@ def test_plantuml_skin_is_that_of_what_is_drawn(graph):
 
 
 @pytest.mark.parametrize(
-    "label", ['say "hi"', "__init__", "C:\\new", "a: b", "two\nlines"]
+    "label", ['say "hi"', "__init__", "C:\\new", "a: b", "two\nlines", "", "~~ 😀😀"]
 )
 def test_plantuml_sequence_is_read_back_with_its_labels(label):
     nodes = [Node("a", label), Node("b", "B")]
