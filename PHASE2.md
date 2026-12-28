@@ -67,6 +67,19 @@ stop
 @enduml
 ```
 
+That is a plain sequence of steps. A diagram with branches, labels on its edges, cycles or several starts is written with elements and arrows, since an activity diagram cannot hold them:
+
+```plantuml
+@startuml
+top to bottom direction
+hexagon "In stock?" as check
+rectangle "Ship" as ship
+rectangle "Order more" as order
+check --> ship : yes
+check --> order : no
+@enduml
+```
+
 ### 3. D2 Renderer
 
 Export to D2 (Terrastruct), a modern diagram language with excellent aesthetics.

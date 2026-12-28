@@ -1,7 +1,7 @@
 """Tests for PlantUML, D2, and Graphviz renderers."""
 
 import pytest
-from ij.core import DiagramIR, Edge, Node, NodeType
+from ij.core import DiagramIR, Edge, EdgeType, Node, NodeType
 from ij.renderers import PlantUMLRenderer, D2Renderer, GraphvizRenderer
 
 
@@ -48,7 +48,7 @@ def test_d2_simple_diagram():
 
     assert "# Test Process" in output
     assert 'n1: "Start"' in output
-    assert 'shape: oval' in output
+    assert "shape: oval" in output
     assert 'n2: "Process"' in output
     assert 'n3: "End"' in output
     assert "n1 -> n2" in output
@@ -121,9 +121,7 @@ def test_graphviz_edge_types():
     diagram.add_node(Node(id="n3", label="C"))
 
     diagram.add_edge(Edge(source="n1", target="n2", edge_type=EdgeType.CONDITIONAL))
-    diagram.add_edge(
-        Edge(source="n2", target="n3", edge_type=EdgeType.BIDIRECTIONAL)
-    )
+    diagram.add_edge(Edge(source="n2", target="n3", edge_type=EdgeType.BIDIRECTIONAL))
 
     renderer = GraphvizRenderer()
     output = renderer.render(diagram)
@@ -169,3 +167,121 @@ def test_all_renderers_produce_output():
         output = renderer.render(diagram)
         assert len(output) > 0
         assert isinstance(output, str)
+
+
+DOWN = "top to bottom direction"  # says too that this is no sequence diagram
+
+
+def _plantuml(edges, *, nodes=(), **metadata):
+    """The lines of a diagram, without styling; ``nodes`` are a, b and c when not given."""
+    nodes = list(nodes) or [Node(id=x, label=x.upper()) for x in "abc"]
+    diagram = DiagramIR(nodes=nodes, edges=edges, metadata=metadata)
+    lines = PlantUMLRenderer(use_skinparam=False).render(diagram).split("\n")
+    assert (lines[0], lines[-1]) == ("@startuml", "@enduml")
+    return lines[1:-1]
+
+
+def test_plantuml_writes_a_sequence_in_the_order_of_its_edges():
+    assert _plantuml([Edge("c", "a"), Edge("a", "b")]) == [":C;", ":A;", ":B;"]
+
+
+@pytest.mark.parametrize(
+    "edges, arrows",
+    [
+        ([Edge("c", "a"), Edge("a", "b", label="yes")], ["c --> a", "a --> b : yes"]),
+        ([Edge("a", "b"), Edge("a", "c")], ["a --> b", "a --> c"]),
+        ([Edge("a", "c"), Edge("b", "c")], ["a --> c", "b --> c"]),
+        ([Edge("a", "b"), Edge("b", "a")], ["a --> b", "b --> a"]),
+        (
+            [Edge("a", "b"), Edge("b", "c"), Edge("c", "b")],
+            ["a --> b", "b --> c", "c --> b"],
+        ),
+        ([Edge("a", "a"), Edge("b", "c")], ["a --> a", "b --> c"]),
+        ([Edge("a", "b")], ["a --> b"]),  # c stands alone
+        (
+            [Edge("a", "b"), Edge("a", "b"), Edge("b", "c")],
+            ["a --> b"] * 2 + ["b --> c"],
+        ),
+        ([], []),
+    ],
+)
+def test_plantuml_keeps_every_node_and_edge(edges, arrows):
+    elements = [f'rectangle "{x.upper()}" as {x}' for x in "abc"]
+    assert _plantuml(edges) == [DOWN, *elements, *arrows]
+
+
+@pytest.mark.parametrize(
+    "edge_type, arrow",
+    [
+        (EdgeType.CONDITIONAL, "a ..> b"),
+        (EdgeType.BIDIRECTIONAL, "a <--> b"),
+        (EdgeType.UNDIRECTED, "a -- b"),
+    ],
+)
+def test_plantuml_arrow_of_each_edge_type(edge_type, arrow):
+    edges = [Edge("a", "b", edge_type=edge_type), Edge("b", "c")]
+    assert _plantuml(edges)[-2:] == [arrow, "b --> c"]
+
+
+def test_plantuml_every_type_has_an_element_and_an_arrow():
+    assert set(PlantUMLRenderer.NODE_SYNTAX) == set(NodeType)
+    assert set(PlantUMLRenderer.ARROWS) == set(EdgeType)
+
+
+@pytest.mark.parametrize(
+    "node, element",
+    [
+        (Node("a", "Order arrives", NodeType.START), 'usecase "Order arrives" as a'),
+        (Node("a", "End", NodeType.END), 'usecase "End" as a'),  # not at the end
+        (Node("a", "Ok?", NodeType.DECISION), 'hexagon "Ok?" as a'),
+    ],
+)
+def test_plantuml_sequence_that_would_lose_a_label_is_a_graph(node, element):
+    nodes = [node, Node("b", "B")]
+    lines = [DOWN, element, 'rectangle "B" as b', "a --> b"]
+    assert _plantuml([Edge("a", "b")], nodes=nodes) == lines
+
+
+def test_plantuml_goes_sideways_when_the_diagram_does():
+    edges = [Edge("a", "b", label="yes")]
+    assert _plantuml(edges, direction="LR")[0] == "left to right direction"
+    assert _plantuml(edges, direction="TD")[0] == DOWN
+
+
+def test_plantuml_ids_are_words_and_stay_distinct():
+    nodes = [Node("a b", "1"), Node("a_b", "2"), Node("title", "3")]
+    assert _plantuml([Edge("a b", "title"), Edge("a_b", "title")], nodes=nodes) == [
+        DOWN,
+        'rectangle "1" as a_b_2',
+        'rectangle "2" as a_b',
+        'rectangle "3" as title_',
+        "a_b_2 --> title_",
+        "a_b --> title_",
+    ]
+
+
+@pytest.mark.parametrize(
+    "label, written",
+    [
+        ("Total: 5; R&D [50%]", "Total: 5; R&D [50%]"),
+        ('say "hi"', "say <U+0022>hi<U+0022>"),
+        ("C:\\new", "C:<U+005C>new"),
+        ("two\nlines", r"two\nlines"),
+        ("**bold**", "<U+002A><U+002A>bold<U+002A><U+002A>"),
+        ("* item", "<U+002A> item"),
+        ("a /' b", "a <U+002F>' b"),
+        ("a >", "a <U+003E>"),
+        (
+            "%date() $x &#65; <b> x",
+            "<U+0025>date() <U+0024>x <U+0026>#65; <U+003C>b> x",
+        ),
+    ],
+)
+def test_plantuml_text_is_shown_as_it_stands(label, written):
+    """In a step, an element, an edge and the title (checked with PlantUML 1.2026.10)."""
+    nodes = [Node("a", label), Node("b", "B")]
+    sequence = _plantuml([Edge("a", "b")], nodes=nodes, title=label)
+    assert sequence == [f"title {written}", "", f":{written};", ":B;"]
+    graph = _plantuml([Edge("a", "b", label=label)], nodes=nodes)
+    assert graph[1] == f'rectangle "{written}" as a'
+    assert graph[-1] == f"a --> b : {written}"
