@@ -1,36 +1,34 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-28T10:22:11.907543Z
-commit_sha,b2a29741bf90149d230812020ffc65166f9ef279
-commit_message,"PlantUML: ids in any case, blank labels, every kind of line end; labels are read back
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+timestamp,2026-12-28T10:25:38.327435Z
+commit_sha,29c71624a9bf32632deec9f4b27d6d74a291b2ce
+commit_message,Merge e76b96193a0d1bb0017c1d4f023cce3252869806 into b040474d9224770601b9320a33d278278725ab43
 python_version,3.10
-metrics.umpyre_stats.num_functions,278
+metrics.umpyre_stats.num_functions,279
 metrics.umpyre_stats.num_classes,54
-metrics.umpyre_stats.total_lines,8429
-metrics.umpyre_stats.empty_lines,1680
+metrics.umpyre_stats.total_lines,8436
+metrics.umpyre_stats.empty_lines,1681
 metrics.umpyre_stats.comment_lines,439
-metrics.umpyre_stats.docs_lines,1637
-metrics.umpyre_stats.function_lines,6732
-metrics.umpyre_stats.empty_lines_ratio,0.199311899394946
-metrics.umpyre_stats.comment_lines_ratio,0.05208209752046506
-metrics.umpyre_stats.function_lines_ratio,0.7986712540040337
-metrics.umpyre_stats.mean_lines_per_function,24.215827338129497
+metrics.umpyre_stats.docs_lines,1639
+metrics.umpyre_stats.function_lines,6737
+metrics.umpyre_stats.empty_lines_ratio,0.19926505452821242
+metrics.umpyre_stats.comment_lines_ratio,0.052038880986249404
+metrics.umpyre_stats.function_lines_ratio,0.7986012328117591
+metrics.umpyre_stats.mean_lines_per_function,24.14695340501792
 metrics.umpyre_stats.files_analyzed,44
-metrics.umpyre_stats.pypi_version,0.1.22
+metrics.umpyre_stats.pypi_version,0.1.23
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-28T10:22:06Z
+metrics.workflow_status.last_success_timestamp,2026-12-28T10:22:42Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/i2mint/ij/actions/runs/52274777704
+metrics.workflow_status.run_url,https://github.com/i2mint/ij/actions/runs/52274950966
 metrics.workflow_status.total_runs_analyzed,10
-metrics.wily.cyclomatic_avg,3.7579425113464446
-metrics.wily.maintainability_index,63.76425238131277
-metrics.wily.total_loc,14243
+metrics.wily.cyclomatic_avg,3.748872180451128
+metrics.wily.maintainability_index,63.73210945590876
+metrics.wily.total_loc,14289
 metrics.wily.files_analyzed,72
 metrics.coverage.line_coverage,0.0
 metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.4910635948181152
+collection_duration_seconds,1.4095373153686523
