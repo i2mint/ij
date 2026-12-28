@@ -77,7 +77,8 @@ Parses Mermaid flowchart syntax to DiagramIR.
 
 Supports basic flowchart syntax including:
 
-- Node definitions with various shapes, standalone or inline on an edge line
+- Node definitions with various shapes, standalone or inline on an edge line,
+  before or after the first use of the node (the last label and shape win)
 - Edge connections with labels, including chained edges
 - Title metadata
 

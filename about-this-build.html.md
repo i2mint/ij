@@ -1,19 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-23 17:16 UTC** from commit f1431a4 on branch master, for **ij 0.1.22** (from pyproject.toml).
+This documentation was built on **2026-12-28 10:21 UTC** from commit b040474 on branch master, for **ij 0.1.23** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.22) is ahead of the latest release on PyPI (0.1.21): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | f1431a4726ceb891fd7aac3452393fb1ff90ae5a |
+| Commit              | b040474d9224770601b9320a33d278278725ab43 |
 | Branch              | master                                   |
-| Tags at this commit | 0.1.22                                   |
+| Tags at this commit | 0.1.23                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/ij             |
 
@@ -22,15 +20,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/ij                                                                     |
-| Run          | 51391728398                                                                   |
+| Run          | 52274578432                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | f0dfa22a4597b7624218218c3a8cc6d990de3ffc (in the history of the built commit) |
+| Event commit | 607e714ab44f1ebb7081de0bb8f7e89b4267c126 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.31  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -49,14 +47,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.21, older than the documented version (0.1.22).
+Latest release: 0.1.23, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/ij && cd ij
-git checkout f1431a4726ceb891fd7aac3452393fb1ff90ae5a
-pip install "epythet==0.2.31"
+git checkout b040474d9224770601b9320a33d278278725ab43
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

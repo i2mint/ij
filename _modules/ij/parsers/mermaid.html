@@ -335,7 +335,8 @@
 <span class="w">    </span><span class="sd">"""Parses Mermaid flowchart syntax to DiagramIR.</span>
 
 <span class="sd">    Supports basic flowchart syntax including:</span>
-<span class="sd">    - Node definitions with various shapes, standalone or inline on an edge line</span>
+<span class="sd">    - Node definitions with various shapes, standalone or inline on an edge line,</span>
+<span class="sd">      before or after the first use of the node (the last label and shape win)</span>
 <span class="sd">    - Edge connections with labels, including chained edges</span>
 <span class="sd">    - Title metadata</span>
 
@@ -529,12 +530,14 @@
             <span class="k">for</span> <span class="n">pattern</span><span class="p">,</span> <span class="n">node_type</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">NODE_PATTERNS</span><span class="p">:</span>
                 <span class="n">match</span> <span class="o">=</span> <span class="n">find</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_add_node</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">node_type</span><span class="p">)</span>
+                    <span class="c1"># ... so it may add a node, but not rename one</span>
+                    <span class="k">if</span> <span class="n">match</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_add_node</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">node_type</span><span class="p">)</span>
                     <span class="k">return</span> <span class="kc">True</span>
 
         <span class="c1"># A bare id on its own line declares a node labelled by its id</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">BARE_ID_PATTERN</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">line</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_add_node</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">line</span><span class="p">,</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">PROCESS</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_mention_node</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
             <span class="k">return</span> <span class="kc">True</span>
 
         <span class="k">return</span> <span class="kc">False</span>
@@ -662,8 +665,7 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">_add_node</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">node_type</span><span class="p">)</span>
                 <span class="k">return</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 
-        <span class="c1"># Bare id: give it a placeholder definition on first mention</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_add_node</span><span class="p">(</span><span class="n">endpoint</span><span class="p">,</span> <span class="n">endpoint</span><span class="p">,</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">PROCESS</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_mention_node</span><span class="p">(</span><span class="n">endpoint</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">endpoint</span>
 
     <span class="nd">@staticmethod</span>
@@ -674,7 +676,7 @@
         <span class="k">return</span> <span class="n">title</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_add_node</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">node_type</span><span class="p">:</span> <span class="n">NodeType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Register a node the first time it is seen.</span>
+<span class="w">        </span><span class="sd">"""Register a node written with a shape; the last one written wins.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            node_id: Node identifier</span>
@@ -686,8 +688,13 @@
         <span class="k">if</span> <span class="n">node_type</span> <span class="o">==</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">START</span> <span class="ow">and</span> <span class="n">mentions</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">END_LABEL_WORDS</span><span class="p">):</span>
             <span class="n">node_type</span> <span class="o">=</span> <span class="n">NodeType</span><span class="o">.</span><span class="n">END</span>
 
-        <span class="k">if</span> <span class="n">node_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">node_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">node_id</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">node_type</span><span class="o">=</span><span class="n">node_type</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">node_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">node_id</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">node_type</span><span class="o">=</span><span class="n">node_type</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_mention_node</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Register a node written as its bare id, which is its label until a shape is seen."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span>
+            <span class="n">node_id</span><span class="p">,</span> <span class="n">Node</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">node_id</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">node_id</span><span class="p">,</span> <span class="n">node_type</span><span class="o">=</span><span class="n">NodeType</span><span class="o">.</span><span class="n">PROCESS</span><span class="p">)</span>
+        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_report_unparsed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">line</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">lineno</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Record and surface a line the parser could not interpret.</span>
@@ -751,7 +758,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=84641d2a"></script>
+</div><script src="../../../_static/documentation_options.js?v=2d24694c"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

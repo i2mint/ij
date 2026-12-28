@@ -172,7 +172,7 @@ Keywords like “Start”, “End”, “decide”, “database” automatically
 
 ## Examples
 
-See the [examples/]() directory for comprehensive usage examples:
+See the [examples/](examples/) directory for comprehensive usage examples:
 
 ```bash
 # Phase 1: Basic features
@@ -209,7 +209,7 @@ python examples/phase2_features.py
 - Iterative refinement with AI
 - Hybrid code + AI workflows
 
-See [PHASE2.md]() and [PHASE3.md]() for complete documentation.
+See [PHASE2.md](PHASE2.md) and [PHASE3.md](PHASE3.md) for complete documentation.
 
 ## Viewing Diagrams
 
@@ -324,7 +324,7 @@ This project is built on comprehensive research into:
 - AI-powered generation
 - Technical architecture patterns
 
-See [misc/REASEARCH.md]() for the full research report.
+See [misc/REASEARCH.md](misc/REASEARCH.md) for the full research report.
 
 ## Contributing
 
