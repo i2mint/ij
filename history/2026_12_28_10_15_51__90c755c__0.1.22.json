@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 1.5983154773712158,
+  "commit_message": "PlantUML: every node, edge and label of a diagram is written (#27)\n\nA plain sequence stays an activity diagram; any other graph is written with elements and arrows.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "90c755ce3520ccfa2107a556a778daa5b5f6caac",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 438,
+      "comment_lines_ratio": 0.05208704958972529,
+      "docs_lines": 1633,
+      "empty_lines": 1677,
+      "empty_lines_ratio": 0.1994291830181948,
+      "files_analyzed": 44,
+      "function_lines": 6718,
+      "function_lines_ratio": 0.7989059341182067,
+      "mean_lines_per_function": 24.252707581227437,
+      "num_classes": 54,
+      "num_functions": 277,
+      "pypi_version": "0.1.22",
+      "total_lines": 8409
+    },
+    "wily": {
+      "cyclomatic_avg": 3.766412213740458,
+      "files_analyzed": 72,
+      "maintainability_index": 63.84953932397585,
+      "total_loc": 14164
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-28T10:14:12Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/ij/actions/runs/52273476219",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-28T10:15:50.831906Z",
+  "workflow_status": {}
+}
