@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.3023045063018799,
-  "commit_message": "Step types from whole words; branches join, returns end the flow (#25)\n\nSteps get their type from whole words; the branches of a decision join, and return, break and loops are drawn where they lead.",
-  "commit_sha": "f0dfa22a4597b7624218218c3a8cc6d990de3ffc",
+  "collection_duration_seconds": 1.5739593505859375,
+  "commit_message": "Merge 78d68beaf08544dd08bf38a8c20317edf90a1f6f into f1431a4726ceb891fd7aac3452393fb1ff90ae5a",
+  "commit_sha": "3a6eb81669302601eb8af0488eb45511d8dcda96",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,36 +11,36 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 442,
-      "comment_lines_ratio": 0.05295315682281059,
-      "docs_lines": 1607,
-      "empty_lines": 1668,
-      "empty_lines_ratio": 0.19983227506888704,
+      "comment_lines": 441,
+      "comment_lines_ratio": 0.052801724137931036,
+      "docs_lines": 1609,
+      "empty_lines": 1669,
+      "empty_lines_ratio": 0.1998323754789272,
       "files_analyzed": 44,
-      "function_lines": 6722,
-      "function_lines_ratio": 0.8053192763867257,
-      "mean_lines_per_function": 24.71323529411765,
+      "function_lines": 6725,
+      "function_lines_ratio": 0.8051963601532567,
+      "mean_lines_per_function": 24.633699633699635,
       "num_classes": 54,
-      "num_functions": 272,
-      "pypi_version": "0.1.21",
-      "total_lines": 8347
+      "num_functions": 273,
+      "pypi_version": "0.1.22",
+      "total_lines": 8352
     },
     "wily": {
-      "cyclomatic_avg": 3.784711388455538,
+      "cyclomatic_avg": 3.7763975155279503,
       "files_analyzed": 72,
-      "maintainability_index": 64.05659280717089,
-      "total_loc": 13986
+      "maintainability_index": 64.03882154190336,
+      "total_loc": 14023
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-23T17:02:50Z",
+      "last_success_timestamp": "2026-12-23T17:17:47Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/i2mint/ij/actions/runs/51389071234",
+      "run_url": "https://github.com/i2mint/ij/actions/runs/51392236488",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T17:15:35.809169Z",
+  "timestamp": "2026-12-28T10:10:40.014611Z",
   "workflow_status": {}
 }

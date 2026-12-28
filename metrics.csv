@@ -1,36 +1,34 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T17:15:35.809169Z
-commit_sha,f0dfa22a4597b7624218218c3a8cc6d990de3ffc
-commit_message,"Step types from whole words; branches join, returns end the flow (#25)
-
-Steps get their type from whole words; the branches of a decision join, and return, break and loops are drawn where they lead."
+timestamp,2026-12-28T10:10:40.014611Z
+commit_sha,3a6eb81669302601eb8af0488eb45511d8dcda96
+commit_message,Merge 78d68beaf08544dd08bf38a8c20317edf90a1f6f into f1431a4726ceb891fd7aac3452393fb1ff90ae5a
 python_version,3.10
-metrics.umpyre_stats.num_functions,272
+metrics.umpyre_stats.num_functions,273
 metrics.umpyre_stats.num_classes,54
-metrics.umpyre_stats.total_lines,8347
-metrics.umpyre_stats.empty_lines,1668
-metrics.umpyre_stats.comment_lines,442
-metrics.umpyre_stats.docs_lines,1607
-metrics.umpyre_stats.function_lines,6722
-metrics.umpyre_stats.empty_lines_ratio,0.19983227506888704
-metrics.umpyre_stats.comment_lines_ratio,0.05295315682281059
-metrics.umpyre_stats.function_lines_ratio,0.8053192763867257
-metrics.umpyre_stats.mean_lines_per_function,24.71323529411765
+metrics.umpyre_stats.total_lines,8352
+metrics.umpyre_stats.empty_lines,1669
+metrics.umpyre_stats.comment_lines,441
+metrics.umpyre_stats.docs_lines,1609
+metrics.umpyre_stats.function_lines,6725
+metrics.umpyre_stats.empty_lines_ratio,0.1998323754789272
+metrics.umpyre_stats.comment_lines_ratio,0.052801724137931036
+metrics.umpyre_stats.function_lines_ratio,0.8051963601532567
+metrics.umpyre_stats.mean_lines_per_function,24.633699633699635
 metrics.umpyre_stats.files_analyzed,44
-metrics.umpyre_stats.pypi_version,0.1.21
+metrics.umpyre_stats.pypi_version,0.1.22
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-23T17:02:50Z
+metrics.workflow_status.last_success_timestamp,2026-12-23T17:17:47Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/i2mint/ij/actions/runs/51389071234
+metrics.workflow_status.run_url,https://github.com/i2mint/ij/actions/runs/51392236488
 metrics.workflow_status.total_runs_analyzed,10
-metrics.wily.cyclomatic_avg,3.784711388455538
-metrics.wily.maintainability_index,64.05659280717089
-metrics.wily.total_loc,13986
+metrics.wily.cyclomatic_avg,3.7763975155279503
+metrics.wily.maintainability_index,64.03882154190336
+metrics.wily.total_loc,14023
 metrics.wily.files_analyzed,72
 metrics.coverage.line_coverage,0.0
 metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.3023045063018799
+collection_duration_seconds,1.5739593505859375
