@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 2.0539419651031494,
+  "commit_message": "Mermaid: the label and shape a node is given after its first use are kept (#26)\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "78d68beaf08544dd08bf38a8c20317edf90a1f6f",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 441,
+      "comment_lines_ratio": 0.052801724137931036,
+      "docs_lines": 1609,
+      "empty_lines": 1669,
+      "empty_lines_ratio": 0.1998323754789272,
+      "files_analyzed": 44,
+      "function_lines": 6725,
+      "function_lines_ratio": 0.8051963601532567,
+      "mean_lines_per_function": 24.633699633699635,
+      "num_classes": 54,
+      "num_functions": 273,
+      "pypi_version": "0.1.22",
+      "total_lines": 8352
+    },
+    "wily": {
+      "cyclomatic_avg": 3.7763975155279503,
+      "files_analyzed": 72,
+      "maintainability_index": 64.03882154190336,
+      "total_loc": 14023
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-28T10:10:52Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/ij/actions/runs/52272934240",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-28T10:11:02.481410Z",
+  "workflow_status": {}
+}
