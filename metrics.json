@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 1.7115530967712402,
+  "collection_duration_seconds": 1.3704617023468018,
   "commit_message": "Mermaid: a label given after the first use of a node is kept (#26) (#28)\n\nFixes #26\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
   "commit_sha": "607e714ab44f1ebb7081de0bb8f7e89b4267c126",
   "metrics": {
@@ -41,6 +41,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-28T10:20:48.409826Z",
+  "timestamp": "2026-12-28T10:20:57.656527Z",
   "workflow_status": {}
 }

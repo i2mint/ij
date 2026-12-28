@@ -1,6 +1,6 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-28T10:20:48.409826Z
+timestamp,2026-12-28T10:20:57.656527Z
 commit_sha,607e714ab44f1ebb7081de0bb8f7e89b4267c126
 commit_message,"Mermaid: a label given after the first use of a node is kept (#26) (#28)
 
@@ -35,4 +35,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.7115530967712402
+collection_duration_seconds,1.3704617023468018
