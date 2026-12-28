@@ -28,7 +28,8 @@ class MermaidParser:
     """Parses Mermaid flowchart syntax to DiagramIR.
 
     Supports basic flowchart syntax including:
-    - Node definitions with various shapes, standalone or inline on an edge line
+    - Node definitions with various shapes, standalone or inline on an edge line,
+      before or after the first use of the node (the last label and shape win)
     - Edge connections with labels, including chained edges
     - Title metadata
 
@@ -219,12 +220,14 @@ class MermaidParser:
             for pattern, node_type in self.NODE_PATTERNS:
                 match = find(pattern, line)
                 if match:
-                    self._add_node(match.group(1), match.group(2), node_type)
+                    # ... so it may add a node, but not rename one
+                    if match.start() == 0 or match.group(1) not in self.nodes:
+                        self._add_node(match.group(1), match.group(2), node_type)
                     return True
 
         # A bare id on its own line declares a node labelled by its id
         if self.BARE_ID_PATTERN.fullmatch(line):
-            self._add_node(line, line, NodeType.PROCESS)
+            self._mention_node(line)
             return True
 
         return False
@@ -352,8 +355,7 @@ class MermaidParser:
                 self._add_node(match.group(1), match.group(2), node_type)
                 return match.group(1)
 
-        # Bare id: give it a placeholder definition on first mention
-        self._add_node(endpoint, endpoint, NodeType.PROCESS)
+        self._mention_node(endpoint)
         return endpoint
 
     @staticmethod
@@ -364,7 +366,7 @@ class MermaidParser:
         return title
 
     def _add_node(self, node_id: str, label: str, node_type: NodeType) -> None:
-        """Register a node the first time it is seen.
+        """Register a node written with a shape; the last one written wins.
 
         Args:
             node_id: Node identifier
@@ -376,8 +378,13 @@ class MermaidParser:
         if node_type == NodeType.START and mentions(label, self.END_LABEL_WORDS):
             node_type = NodeType.END
 
-        if node_id not in self.nodes:
-            self.nodes[node_id] = Node(id=node_id, label=label, node_type=node_type)
+        self.nodes[node_id] = Node(id=node_id, label=label, node_type=node_type)
+
+    def _mention_node(self, node_id: str) -> None:
+        """Register a node written as its bare id, which is its label until a shape is seen."""
+        self.nodes.setdefault(
+            node_id, Node(id=node_id, label=node_id, node_type=NodeType.PROCESS)
+        )
 
     def _report_unparsed(self, line: str, lineno: int) -> None:
         """Record and surface a line the parser could not interpret.
