@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.6769816875457764,
-  "commit_message": "PlantUML: every node, edge and label of a diagram is written (#27)\n\nA plain sequence stays an activity diagram; any other graph is written with elements and arrows.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
-  "commit_sha": "90c755ce3520ccfa2107a556a778daa5b5f6caac",
+  "collection_duration_seconds": 1.1996567249298096,
+  "commit_message": "Merge 90c755ce3520ccfa2107a556a778daa5b5f6caac into f1431a4726ceb891fd7aac3452393fb1ff90ae5a",
+  "commit_sha": "77703cbaf30f3806f42fc67dc764398b4e1bebb2",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -41,6 +41,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-28T10:15:53.560724Z",
+  "timestamp": "2026-12-28T10:15:59.047277Z",
   "workflow_status": {}
 }
