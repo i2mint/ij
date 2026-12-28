@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.3433740139007568,
-  "commit_message": "Merge 90c755ce3520ccfa2107a556a778daa5b5f6caac into f1431a4726ceb891fd7aac3452393fb1ff90ae5a",
-  "commit_sha": "77703cbaf30f3806f42fc67dc764398b4e1bebb2",
+  "collection_duration_seconds": 1.7115530967712402,
+  "commit_message": "Mermaid: a label given after the first use of a node is kept (#26) (#28)\n\nFixes #26\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "607e714ab44f1ebb7081de0bb8f7e89b4267c126",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,36 +11,36 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 438,
-      "comment_lines_ratio": 0.05208704958972529,
-      "docs_lines": 1633,
-      "empty_lines": 1677,
-      "empty_lines_ratio": 0.1994291830181948,
+      "comment_lines": 442,
+      "comment_lines_ratio": 0.052908786210198705,
+      "docs_lines": 1609,
+      "empty_lines": 1669,
+      "empty_lines_ratio": 0.1997845343548001,
       "files_analyzed": 44,
-      "function_lines": 6718,
-      "function_lines_ratio": 0.7989059341182067,
-      "mean_lines_per_function": 24.252707581227437,
+      "function_lines": 6727,
+      "function_lines_ratio": 0.805242997366531,
+      "mean_lines_per_function": 24.641025641025642,
       "num_classes": 54,
-      "num_functions": 277,
+      "num_functions": 273,
       "pypi_version": "0.1.22",
-      "total_lines": 8409
+      "total_lines": 8354
     },
     "wily": {
-      "cyclomatic_avg": 3.766412213740458,
+      "cyclomatic_avg": 3.7751937984496124,
       "files_analyzed": 72,
-      "maintainability_index": 63.84953932397585,
-      "total_loc": 14164
+      "maintainability_index": 64.02444988176687,
+      "total_loc": 14032
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-28T10:14:12Z",
+      "last_success_timestamp": "2026-12-28T10:16:07Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/i2mint/ij/actions/runs/52273476219",
+      "run_url": "https://github.com/i2mint/ij/actions/runs/52273837833",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-28T10:16:01.658865Z",
+  "timestamp": "2026-12-28T10:20:48.409826Z",
   "workflow_status": {}
 }
