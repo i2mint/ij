@@ -2,6 +2,7 @@
 
 import pytest
 from ij.core import DiagramIR, Edge, EdgeType, Node, NodeType
+from ij.importers import from_plantuml
 from ij.renderers import PlantUMLRenderer, D2Renderer, GraphvizRenderer
 
 
@@ -224,7 +225,16 @@ def test_plantuml_arrow_of_each_edge_type(edge_type, arrow):
 
 
 def test_plantuml_every_type_has_an_element_and_an_arrow():
-    assert set(PlantUMLRenderer.NODE_SYNTAX) == set(NodeType)
+    nodes = [Node(node_type.value, "x", node_type) for node_type in NodeType]
+    assert _plantuml([], nodes=nodes)[1:] == [
+        'rectangle "x" as process',
+        'hexagon "x" as decision',
+        'usecase "x" as start',
+        'usecase "x" as end',
+        'database "x" as data',
+        'component "x" as subprocess',
+        'rectangle "x" as custom',
+    ]
     assert set(PlantUMLRenderer.ARROWS) == set(EdgeType)
 
 
@@ -244,7 +254,9 @@ def test_plantuml_sequence_that_would_lose_a_label_is_a_graph(node, element):
 
 def test_plantuml_goes_sideways_when_the_diagram_does():
     edges = [Edge("a", "b", label="yes")]
-    assert _plantuml(edges, direction="LR")[0] == "left to right direction"
+    for direction in ("LR", "RL"):
+        lines = _plantuml(edges, direction=direction)
+        assert lines[0] == "left to right direction"
     assert _plantuml(edges, direction="TD")[0] == DOWN
 
 
@@ -285,3 +297,50 @@ def test_plantuml_text_is_shown_as_it_stands(label, written):
     graph = _plantuml([Edge("a", "b", label=label)], nodes=nodes)
     assert graph[1] == f'rectangle "{written}" as a'
     assert graph[-1] == f"a --> b : {written}"
+
+
+@pytest.mark.parametrize("word", ["Header", "TITLE", "legend", "Sprite"])
+def test_plantuml_word_that_starts_a_line_of_its_own_is_no_id(word):
+    nodes = [Node(word, "A"), Node("b", "B")]
+    lines = _plantuml([Edge(word, "b", label="x")], nodes=nodes)
+    assert lines[1:] == [f'rectangle "A" as {word}_', LINE_B, f"{word}_ --> b : x"]
+
+
+LINE_B = 'rectangle "B" as b'
+
+
+@pytest.mark.parametrize("blank", ["", " ", "\n"])
+def test_plantuml_blank_text_is_written_as_a_space(blank):
+    nodes = [Node("a", blank), Node("b", "B")]
+    assert _plantuml([Edge("a", "b")], nodes=nodes) == [":<U+0020>;", ":B;"]
+    lines = _plantuml([Edge("a", "b", label="x")], nodes=nodes)
+    assert lines[1] == 'rectangle "<U+0020>" as a'
+
+
+@pytest.mark.parametrize("end", ["\n", "\r\n", "\r", "\x85", "\u2028"])
+def test_plantuml_every_line_end_breaks_the_line(end):
+    nodes = [Node("a", f"two{end}lines"), Node("b", "B")]
+    assert _plantuml([Edge("a", "b")], nodes=nodes) == [r":two\nlines;", ":B;"]
+    nodes[0].label = f"list{end}* item"
+    assert _plantuml([Edge("a", "b")], nodes=nodes)[0] == r":list\n<U+002A> item;"
+
+
+@pytest.mark.parametrize("graph", [False, True])
+def test_plantuml_skin_is_that_of_what_is_drawn(graph):
+    edges = [Edge("a", "b", label="x" if graph else None)]
+    diagram = DiagramIR(nodes=[Node("a", "A"), Node("b", "B")], edges=edges)
+    output = PlantUMLRenderer().render(diagram)
+    assert ("skinparam Rectangle" in output, "skinparam Activity" in output) == (
+        graph,
+        not graph,
+    )
+
+
+@pytest.mark.parametrize(
+    "label", ['say "hi"', "__init__", "C:\\new", "a: b", "two\nlines"]
+)
+def test_plantuml_sequence_is_read_back_with_its_labels(label):
+    nodes = [Node("a", label), Node("b", "B")]
+    diagram = DiagramIR(nodes=nodes, edges=[Edge("a", "b")])
+    read = from_plantuml(PlantUMLRenderer().render(diagram))
+    assert [node.label for node in read.nodes] == [label, "B"]

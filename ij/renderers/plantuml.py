@@ -116,7 +116,7 @@ class PlantUMLRenderer:
             for edge in diagram.edges
             if edge.edge_type is EdgeType.DIRECT and not edge.label
         }
-        if len(following) != len(diagram.edges) or len(nodes) != len(diagram.nodes):
+        if len(following) != len(diagram.edges):
             return None
 
         first = [node_id for node_id in nodes if node_id not in following.values()]

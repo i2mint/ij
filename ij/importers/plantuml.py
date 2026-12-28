@@ -3,6 +3,7 @@
 import re
 from typing import Optional
 
+from .._quoting import plantuml_label
 from ..core import DiagramIR, Edge, EdgeType, Node, NodeType
 
 
@@ -61,7 +62,7 @@ def from_plantuml(plantuml_code: str, title: Optional[str] = None) -> DiagramIR:
 
         # Parse activity: :label;
         elif line.startswith(":") and line.endswith(";"):
-            label = line[1:-1].strip()
+            label = plantuml_label(line[1:-1].strip())
             node_id = f"n{node_counter}"
             node_counter += 1
             diagram.add_node(Node(id=node_id, label=label, node_type=NodeType.PROCESS))
