@@ -7,7 +7,7 @@ gives valid source.
 
 import re
 from itertools import chain, count
-from typing import Iterable
+from typing import Callable, Iterable
 
 # Letters, digits, spaces and the punctuation Mermaid reads literally. ``end`` is a keyword.
 _MERMAID_PLAIN = re.compile(r"(?!.*(?:\bend\b|--))\w[\w .,?!'-]*", re.ASCII)
@@ -58,8 +58,14 @@ def mermaid_ids(ids: Iterable[str]) -> dict[str, str]:
     >>> mermaid_ids(["n1", "a b", "a_b", "end"])
     {'n1': 'n1', 'a b': 'a_b_2', 'a_b': 'a_b', 'end': 'end_'}
     """
+    return _word_ids(ids, is_keyword=_MERMAID_KEYWORDS.__contains__)
+
+
+def _word_ids(
+    ids: Iterable[str], *, is_keyword: Callable[[str], bool]
+) -> dict[str, str]:
     ids = list(ids)
-    is_plain = lambda x: re.fullmatch(r"\w+", x) and x not in _MERMAID_KEYWORDS
+    is_plain = lambda x: re.fullmatch(r"\w+", x) and not is_keyword(x)
     written = {x: x for x in ids if is_plain(x)}
     taken = set(written)
     for x in ids:
@@ -70,6 +76,55 @@ def mermaid_ids(ids: Iterable[str]) -> dict[str, str]:
             written[x] = next(c for c in candidates if c not in taken)
             taken.add(written[x])
     return {x: written[x] for x in ids}
+
+
+# Words, in any case, that start a line of their own in PlantUML, so that ``title --> a``
+# is no edge
+_PLANTUML_KEYWORDS = frozenset(
+    "caption footer header legend mainframe sprite title".split()
+)
+
+# What PlantUML reads as markup, a function or an escape, rather than as text: these
+# characters, doubled ones (``**bold**``), the ``/'`` of a comment, a mark at the start of
+# a line (``* item``), and the arrowhead that may end the label of an edge
+_PLANTUML_MARKUP = re.compile(
+    r"""["\\<~]|[%$](?=\w)|&(?=\#|\w+;)|([^\w\s]|_)\1+|/(?=')|(?m:^\s*)[^\w\s]|>(?=\s*\Z)"""
+)
+
+
+def plantuml_ids(ids: Iterable[str]) -> dict[str, str]:
+    """For each id, the one to write in PlantUML: itself when it is a plain word.
+
+    >>> plantuml_ids(["n1", "a b", "Title"])
+    {'n1': 'n1', 'a b': 'a_b', 'Title': 'Title_'}
+    """
+    return _word_ids(ids, is_keyword=lambda x: x.lower() in _PLANTUML_KEYWORDS)
+
+
+def plantuml_text(text: str) -> str:
+    r"""``text`` on one line of PlantUML, which shows it as it stands.
+
+    >>> print(plantuml_text("Is it: ok?"), plantuml_text('say "hi"'), plantuml_text("a\nb"))
+    Is it: ok? say <U+0022>hi<U+0022> a\nb
+    """
+    escape = lambda match: "".join(
+        c if c.isspace() else f"<U+{ord(c):04X}>" for c in match.group()
+    )
+    text = "\n".join(text.splitlines())
+    if not text.strip():
+        return "<U+0020>"  # no text at all is an error
+    return _PLANTUML_MARKUP.sub(escape, text).replace("\n", r"\n")
+
+
+def plantuml_label(token: str) -> str:
+    r"""The text that :func:`plantuml_text` wrote.
+
+    >>> print(plantuml_label("say <U+0022>hi<U+0022>"))
+    say "hi"
+    """
+    text = token.replace(r"\n", "\n")
+    text = re.sub(r"<U\+([0-9A-Fa-f]{4,5})>", lambda m: chr(int(m.group(1), 16)), text)
+    return text if text.strip() else ""
 
 
 def yaml_text(text: str) -> str:
