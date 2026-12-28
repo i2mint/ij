@@ -360,3 +360,35 @@ def test_d2_chain_warns_instead_of_silently_dropping():
     with _warnings.catch_warnings():
         _warnings.simplefilter("error")
         _D2Parser().parse("a -> b")  # a single link stays quiet
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("A --> B\nB[Named later] --> C", ("B", "Named later", NodeType.PROCESS)),
+        ("A --> B\nB{Really?}", ("B", "Really?", NodeType.DECISION)),
+        ("A --> B\nB([Done])", ("B", "Done", NodeType.END)),
+        ("A --> B --> B[(Stock)]", ("B", "Stock", NodeType.DATA)),
+        ("B\nA --> B[Named later]", ("B", "Named later", NodeType.PROCESS)),
+        # The last text and shape win, as when Mermaid draws it
+        ("A --> B[First]\nB{Second}", ("B", "Second", NodeType.DECISION)),
+        # A mention without a shape says nothing about the node
+        ("A --> B{First}\nB --> C\nB", ("B", "First", NodeType.DECISION)),
+        ("A --> B([Done])\nB --> A", ("B", "Done", NodeType.END)),
+    ],
+)
+def test_mermaid_node_is_what_its_last_shape_says(text, expected):
+    """The label and the shape of a node may come after its first use."""
+    diagram = MermaidParser(strict=True).parse(f"flowchart TD\n{text}")
+    nodes = {node.id: (node.id, node.label, node.node_type) for node in diagram.nodes}
+    assert nodes["B"] == expected
+    assert len(nodes) == len(diagram.nodes)
+
+
+def test_mermaid_node_named_later_keeps_its_place():
+    diagram = MermaidParser().parse("flowchart TD\nA --> B\nB --> C\nA[Named later]")
+    assert [(node.id, node.label) for node in diagram.nodes] == [
+        ("A", "Named later"),
+        ("B", "B"),
+        ("C", "C"),
+    ]
