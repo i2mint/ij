@@ -220,7 +220,9 @@ class MermaidParser:
             for pattern, node_type in self.NODE_PATTERNS:
                 match = find(pattern, line)
                 if match:
-                    self._add_node(match.group(1), match.group(2), node_type)
+                    # ... so it may add a node, but not rename one
+                    if match.start() == 0 or match.group(1) not in self.nodes:
+                        self._add_node(match.group(1), match.group(2), node_type)
                     return True
 
         # A bare id on its own line declares a node labelled by its id

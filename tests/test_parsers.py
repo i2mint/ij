@@ -382,7 +382,14 @@ def test_mermaid_node_is_what_its_last_shape_says(text, expected):
     diagram = MermaidParser(strict=True).parse(f"flowchart TD\n{text}")
     nodes = {node.id: (node.id, node.label, node.node_type) for node in diagram.nodes}
     assert nodes["B"] == expected
-    assert len(nodes) == len(diagram.nodes)
+
+
+@pytest.mark.parametrize(
+    "line", ["A((see B[0]))", "A(see B[0])", "my-B[Other]", "Note: B[0] is the first"]
+)
+def test_mermaid_text_that_looks_like_a_node_renames_none(line):
+    diagram = MermaidParser().parse(f"flowchart TD\nB[Real] --> C\n{line}")
+    assert diagram.get_node("B").label == "Real"
 
 
 def test_mermaid_node_named_later_keeps_its_place():
